@@ -54,7 +54,7 @@
     "tslib": "2.9.1"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "2.9.7",
+    "@analogjs/vite-plugin-angular": "3.0.0",
     "@angular-devkit/architect": "0.2203.0",
     "@angular-devkit/build-angular": "22.3.0",
     "@angular-devkit/core": "22.3.0",
