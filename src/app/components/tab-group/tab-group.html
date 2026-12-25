@@ -1,0 +1,29 @@
+<div ngTabs class="tab-group">
+  <div class="tab-group__bar">
+    <div class="tab-group__highlight" aria-hidden="true"></div>
+    <ul
+      ngTabList
+      class="tab-group__list"
+      [attr.aria-label]="label()"
+      [selectionMode]="selectionMode()"
+      [selectedTab]="activeValue()"
+      (selectedTabChange)="selected.set($event)"
+    >
+      @for (tab of tabs(); track tab.value) {
+        <li ngTab class="tab-group__tab" [value]="tab.value" [disabled]="!!tab.disabled">
+          {{ tab.label }}
+        </li>
+      }
+    </ul>
+  </div>
+
+  @for (tab of tabs(); track tab.value) {
+    <div ngTabPanel class="tab-group__panel" [value]="tab.value">
+      <ng-template ngTabContent>
+        @if (panelTemplate(tab.value); as template) {
+          <ng-container [ngTemplateOutlet]="template" />
+        }
+      </ng-template>
+    </div>
+  }
+</div>
