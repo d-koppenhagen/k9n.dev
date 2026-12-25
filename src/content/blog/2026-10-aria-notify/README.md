@@ -6,7 +6,7 @@ author:
   name: 'Danny Koppenhagen'
   mail: mail@k9n.dev
 created: 2026-10-14
-updated: 2026-10-14
+updated: 2026-12-25
 keywords:
   - accessibility (a11y)
   - Barrierefreiheit
