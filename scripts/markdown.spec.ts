@@ -171,4 +171,55 @@ describe('renderMarkdown', () => {
       expect(result.html.length).toBeGreaterThan(0);
     });
   });
+  describe('code tabs (:::tabs)', () => {
+    const tabs = (inner: string) => `:::tabs\n${inner}\n:::\n`;
+
+    it('should render one labelled panel per code block', async () => {
+      const md = tabs('```html tab="HTML"\n<p>x</p>\n```\n\n```js tab="JavaScript"\nconst a = 1;\n```');
+      const { html } = await renderMarkdown(md);
+      expect(html).toContain('<div class="tab-group" data-tabs>');
+      expect(html.match(/class="tab-group__item"/g)).toHaveLength(2);
+      expect(html).toContain('<p class="tab-group__label">HTML</p>');
+      expect(html).toContain('<p class="tab-group__label">JavaScript</p>');
+      expect(html.match(/class="tab-group__panel"/g)).toHaveLength(2);
+      expect(html).not.toContain(':::');
+      expect(html).not.toContain('tab=');
+    });
+
+    it('should fall back to the language name when the label is missing', async () => {
+      const { html } = await renderMarkdown(tabs('```html\n<p>x</p>\n```\n\n```js\nlet a;\n```'));
+      expect(html).toContain('<p class="tab-group__label">html</p>');
+      expect(html).toContain('<p class="tab-group__label">js</p>');
+    });
+
+    it('should HTML-escape labels', async () => {
+      const { html } = await renderMarkdown(tabs('```html tab="<img src=x onerror=alert(1)>"\nx\n```'));
+      expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+      expect(html).not.toContain('<img src=x');
+    });
+
+    it('should highlight code with shiki inside tabs', async () => {
+      const { html } = await renderMarkdown(tabs('```js tab="JS"\nconst a = 1;\n```'));
+      expect(html).toContain('<pre class="shiki');
+      expect(html).toContain('style="color:');
+    });
+
+    it('should render an unclosed container as plain content', async () => {
+      const { html } = await renderMarkdown(':::tabs\n```js tab="JS"\nlet a;\n```\n');
+      expect(html).not.toContain('data-tabs');
+      expect(html).toContain('<pre class="shiki');
+    });
+
+    it('should render a container without code blocks as plain content', async () => {
+      const { html } = await renderMarkdown(tabs('Just a paragraph.'));
+      expect(html).not.toContain('data-tabs');
+      expect(html).toContain('Just a paragraph.');
+    });
+
+    it('should render the blocks after the container normally', async () => {
+      const { html } = await renderMarkdown(`${tabs('```js\nlet a;\n```')}\nAfter.`);
+      expect(html).toContain('data-tabs');
+      expect(html).toContain('<p>After.</p>');
+    });
+  });
 });

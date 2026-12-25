@@ -102,6 +102,62 @@ function relativeImageExtension(slug?: string, imageBasePath = 'images/blog'): M
 }
 
 /**
+ * Block extension for `:::tabs ... :::` containers. Each fenced code block inside
+ * becomes one tab; the `tab="Label"` meta of the info string is the label and
+ * falls back to the language name.
+ *
+ * Output is static HTML (label + panel per block) that stays readable without
+ * JavaScript. The TabsEnhance directive upgrades `[data-tabs]` at runtime.
+ * Containers that are unclosed or hold anything but code blocks are not matched
+ * and render as ordinary Markdown.
+ */
+interface TabsToken extends Tokens.Generic {
+  type: 'tabs';
+  tabs: { label: string; code: Tokens.Code }[];
+}
+const TAB_META = /\btab=(?:"([^"]*)"|'([^']*)')/;
+function tabsExtension(): MarkedExtension {
+  return {
+    extensions: [
+      {
+        name: 'tabs',
+        level: 'block',
+        start: (src: string) => src.match(/^:::tabs[ \t]*$/m)?.index,
+        tokenizer(this, src: string): TabsToken | undefined {
+          const match = /^:::tabs[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
+          if (!match) return undefined;
+          const inner = this.lexer.blockTokens(match[1], []);
+          const tabs: TabsToken['tabs'] = [];
+          for (const token of inner) {
+            if (token.type === 'space') continue;
+            if (token.type !== 'code') return undefined;
+            const code = token as Tokens.Code;
+            const info = code.lang ?? '';
+            const meta = TAB_META.exec(info);
+            const lang = info.replace(TAB_META, '').trim().split(/\s+/)[0] || undefined;
+            code.lang = lang;
+            tabs.push({ label: (meta?.[1] ?? meta?.[2] ?? lang ?? 'Code').trim() || 'Code', code });
+          }
+          if (tabs.length === 0) return undefined;
+          // `tokens` lets walkTokens (shiki highlighting) reach the code blocks.
+          return { type: 'tabs', raw: match[0], tabs, tokens: tabs.map((tab) => tab.code) };
+        },
+        renderer(this, token: Tokens.Generic): string {
+          const items = (token as TabsToken).tabs
+            .map(
+              ({ label, code }) =>
+                `<div class="tab-group__item"><p class="tab-group__label">${escapeHtml(label)}</p>` +
+                `<div class="tab-group__panel">${this.parser.parse([code])}</div></div>`,
+            )
+            .join('');
+          return `<div class="tab-group" data-tabs>${items}</div>\n`;
+        },
+      },
+    ],
+  };
+}
+
+/**
  * Renders a markdown string to HTML with syntax highlighting, heading IDs,
  * external link attributes, and TOC heading extraction.
  *
@@ -120,6 +176,7 @@ export async function renderMarkdown(markdownBody: string, slug?: string, imageB
 
   marked.use(
     gfmHeadingId(),
+    tabsExtension(),
     markedShiki({
       highlight(code, lang) {
         // If no language specified or language not loaded, render as plain preformatted text
