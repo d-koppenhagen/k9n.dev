@@ -6,7 +6,7 @@ author:
   name: 'Danny Koppenhagen'
   mail: mail@k9n.dev
 created: 2025-11-04
-updated: 2026-10-14
+updated: 2026-12-25
 keywords:
   - accessibility (a11y)
   - Barrierefreiheit
@@ -568,30 +568,7 @@ Angular already ships an accessibility helper called [LiveAnnouncer](https://mat
 ng add @angular/cdk
 ```
 
-Once you have installed the CDK (which I recommend since it also has other nice helpers for supporting accessibility), you can use the LiveAnnouncer as follows:
-
-```ts
-// save-button.ts
-import { LiveAnnouncer } from '@angular/cdk/a11y';
-import { Component, inject } from '@angular/core';
-
-@Component({
-  selector: 'app-save-button',
-  template: `<button (click)="onSave()">Save</button>`
-})
-export class SaveButton {
-  #liveAnnouncer = inject(LiveAnnouncer);
-
-  onSave() {
-    this.#liveAnnouncer.announce(
-      'Settings saved successfully.',
-      'polite',
-    );
-  }
-}
-```
-
-The CDK automatically creates a hidden live region and manages timing — no manual DOM work needed.
+Once you have installed the CDK (which I recommend since it also has other nice helpers for supporting accessibility), you can inject the `LiveAnnouncer` wherever you need it (see [Announcing from a component](#announcing-from-a-component)). The CDK automatically creates a hidden live region and manages timing — no manual DOM work needed.
 
 ### Vue 3
 
@@ -630,9 +607,45 @@ After that, place the component containing the global live region(s) in your mai
 </template>
 ```
 
-The last step is to use the composable `useAnnouncer` which pushes messages into the live region:
+The last step is to use the composable `useAnnouncer` which pushes messages into the live region (see [Announcing from a component](#announcing-from-a-component)).
 
-```html
+### React
+
+For React, I recommend using [@react-aria/live-announcer](https://react-spectrum.adobe.com/blog/building-a-combobox.html#voiceover):
+
+```bash
+npm install @react-aria/live-announcer
+```
+
+After installation, you can call the `announce` function which will set up the global live region if not already present and push the message into it (see [Announcing from a component](#announcing-from-a-component)). The library handles the DOM manipulation and timing automatically, making it a reliable choice for production apps.
+
+### Announcing from a component
+
+Once the setup is done, announcing a message looks very similar in all three frameworks. Here is the same save button in each of them:
+
+:::tabs
+```ts tab="Angular"
+// save-button.ts
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import { Component, inject } from '@angular/core';
+
+@Component({
+  selector: 'app-save-button',
+  template: `<button (click)="onSave()">Save</button>`
+})
+export class SaveButton {
+  #liveAnnouncer = inject(LiveAnnouncer);
+
+  onSave() {
+    this.#liveAnnouncer.announce(
+      'Settings saved successfully.',
+      'polite',
+    );
+  }
+}
+```
+
+```html tab="Vue 3"
 <!-- SaveButton.vue -->
 <template>
   <button @click="onSave">Save</button>
@@ -649,17 +662,7 @@ function onSave() {
 </script>
 ```
 
-### React
-
-For React, I recommend using [@react-aria/live-announcer](https://react-spectrum.adobe.com/blog/building-a-combobox.html#voiceover):
-
-```bash
-npm install @react-aria/live-announcer
-```
-
-After installation, you can call the `announce` function which will set up the global live region if not already present and push the message into it.
-
-```tsx
+```tsx tab="React"
 // SaveButton.tsx
 import { announce } from '@react-aria/live-announcer';
 
@@ -671,8 +674,7 @@ function SaveButton() {
   return <button onClick={handleSave}>Save</button>;
 }
 ```
-
-The library handles the DOM manipulation and timing automatically, making it a reliable choice for production apps.
+:::
 
 ---
 
