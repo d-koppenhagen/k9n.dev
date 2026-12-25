@@ -7,6 +7,7 @@ import {
   model,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import type { SafeHtml } from '@angular/platform-browser';
 import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { TabPanelContent } from './tab-panel-content';
 
@@ -16,6 +17,8 @@ export interface TabItem {
   /** Visible tab label. */
   label: string;
   disabled?: boolean;
+  /** Trusted HTML for the panel. Takes precedence over an `appTabPanel` template. */
+  html?: SafeHtml;
 }
 
 /**

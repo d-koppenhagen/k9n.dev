@@ -75,14 +75,17 @@ export const WithCodeTabs: Story = {
     content: `
 <h2 id="code-tabs">Code tabs</h2>
 <p>Consecutive code blocks rendered from a <code>:::tabs</code> container.</p>
-<div class="tab-group" data-tabs>
-  <div class="tab-group__item"><p class="tab-group__label">HTML</p><div class="tab-group__panel"><pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#7ee787">&lt;button</span><span style="color:#79c0ff"> id</span><span style="color:#f0f3f6">=</span><span style="color:#a5d6ff">"save"</span><span style="color:#7ee787">&gt;</span><span style="color:#f0f3f6">Save</span><span style="color:#7ee787">&lt;/button&gt;</span></span></code></pre></div></div>
-  <div class="tab-group__item"><p class="tab-group__label">JavaScript</p><div class="tab-group__panel"><pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#ff7b72">const</span><span style="color:#f0f3f6"> button </span><span style="color:#ff7b72">=</span><span style="color:#f0f3f6"> document.</span><span style="color:#d2a8ff">querySelector</span><span style="color:#f0f3f6">(</span><span style="color:#a5d6ff">'#save'</span><span style="color:#f0f3f6">);</span></span>
+<!--tabs-start-->
+<!--tab:HTML-->
+<pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#7ee787">&lt;button</span><span style="color:#79c0ff"> id</span><span style="color:#f0f3f6">=</span><span style="color:#a5d6ff">"save"</span><span style="color:#7ee787">&gt;</span><span style="color:#f0f3f6">Save</span><span style="color:#7ee787">&lt;/button&gt;</span></span></code></pre>
+<!--tab:JavaScript-->
+<pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#ff7b72">const</span><span style="color:#f0f3f6"> button </span><span style="color:#ff7b72">=</span><span style="color:#f0f3f6"> document.</span><span style="color:#d2a8ff">querySelector</span><span style="color:#f0f3f6">(</span><span style="color:#a5d6ff">'#save'</span><span style="color:#f0f3f6">);</span></span>
 <span class="line"><span style="color:#f0f3f6">button.</span><span style="color:#d2a8ff">addEventListener</span><span style="color:#f0f3f6">(</span><span style="color:#a5d6ff">'click'</span><span style="color:#f0f3f6">, () </span><span style="color:#ff7b72">=&gt;</span><span style="color:#f0f3f6"> {</span></span>
 <span class="line"><span style="color:#f0f3f6">  button.</span><span style="color:#d2a8ff">ariaNotify</span><span style="color:#f0f3f6">(</span><span style="color:#a5d6ff">'Draft saved.'</span><span style="color:#f0f3f6">);</span></span>
-<span class="line"><span style="color:#f0f3f6">});</span></span></code></pre></div></div>
-  <div class="tab-group__item"><p class="tab-group__label">CSS</p><div class="tab-group__panel"><pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#7ee787">button</span><span style="color:#f0f3f6"> { </span><span style="color:#79c0ff">color</span><span style="color:#f0f3f6">: </span><span style="color:#79c0ff">rebeccapurple</span><span style="color:#f0f3f6">; }</span></span></code></pre></div></div>
-</div>
+<span class="line"><span style="color:#f0f3f6">});</span></span></code></pre>
+<!--tab:CSS-->
+<pre class="shiki github-dark-high-contrast" style="background-color:#0a0c10;color:#f0f3f6" tabindex="0"><code><span class="line"><span style="color:#7ee787">button</span><span style="color:#f0f3f6"> { </span><span style="color:#79c0ff">color</span><span style="color:#f0f3f6">: </span><span style="color:#79c0ff">rebeccapurple</span><span style="color:#f0f3f6">; }</span></span></code></pre>
+<!--tabs-end-->
 <p>Text after the tabs.</p>
 `,
   },

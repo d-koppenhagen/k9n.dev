@@ -19,11 +19,17 @@
 
   @for (tab of tabs(); track tab.value) {
     <div ngTabPanel class="tab-group__panel" [value]="tab.value">
+      <!-- HTML content stays outside ngTabContent: its deferred view is not created on the server. -->
       <ng-template ngTabContent>
-        @if (panelTemplate(tab.value); as template) {
-          <ng-container [ngTemplateOutlet]="template" />
+        @if (tab.html === undefined) {
+          @if (panelTemplate(tab.value); as template) {
+            <ng-container [ngTemplateOutlet]="template" />
+          }
         }
       </ng-template>
+      @if (tab.html !== undefined) {
+        <div [innerHTML]="tab.html"></div>
+      }
     </div>
   }
 </div>

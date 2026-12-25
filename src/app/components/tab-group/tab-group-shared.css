@@ -1,7 +1,7 @@
 /*
  * Shared tab styles. Imported globally from src/styles.css and used by the
- * Angular `TabGroup` component and by tab groups rendered from Markdown
- * (`:::tabs`, see scripts/markdown.ts and the TabsEnhance directive).
+ * Angular `TabGroup` component, also for tab groups rendered from Markdown
+ * (`:::tabs`, see scripts/markdown.ts and `MarkdownTabs`).
  */
 .tab-group {
   --tab-group-radius: var(--radius-md);
@@ -9,63 +9,38 @@
   --tab-group-accent: var(--color-accent);
   --tab-group-active-color: var(--color-accent);
 }
+/* All panels share one grid cell, so the group keeps the height of the
+   tallest panel and content below does not jump when switching tabs. */
+.tab-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tab-group > .tab-group__bar {
+  grid-area: 1 / 1;
+}
+.tab-group > .tab-group__panel {
+  grid-area: 2 / 1;
+}
 /* Code tabs from Markdown: panel and active tab share the shiki theme background. */
-.tab-group[data-tabs] {
+.markdown-tabs {
+  display: block;
+  margin-block-end: var(--space-xl);
+}
+.markdown-tabs .tab-group {
   /* background of the shiki theme "github-dark-high-contrast" (scripts/markdown.ts) */
   --tab-group-surface: #0a0c10;
   --tab-group-accent: #9d96f0;
   --tab-group-active-color: #f0f3f6;
-  margin-block-end: var(--space-xl);
 }
-.tab-group[data-tabs] .tab-group__panel {
+.markdown-tabs .tab-group__panel {
   padding: 0;
   overflow: hidden;
 }
-.tab-group[data-tabs] .tab-group__panel pre {
+.markdown-tabs .tab-group__panel pre {
   margin: 0;
   border: 0;
   border-radius: 0;
 }
-/* Without JavaScript every block stays visible below its label. */
-.tab-group[data-tabs]:not(.tab-group--enhanced) .tab-group__item + .tab-group__item {
-  margin-block-start: var(--space-lg);
-}
-.tab-group[data-tabs]:not(.tab-group--enhanced) .tab-group__label {
-  margin: 0;
-  padding: var(--space-xs) var(--space-md);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-.tab-group[data-tabs]:not(.tab-group--enhanced) .tab-group__panel {
-  border-radius: var(--tab-group-radius);
-}
-.tab-group--enhanced .tab-group__label {
-  display: none;
-}
-/* All panels share one grid cell, so the group keeps the height of the
-   tallest panel and content below does not jump when switching tabs. */
-.tab-group--enhanced {
-  display: grid;
-}
-.tab-group--enhanced > .tab-group__bar {
-  grid-area: 1 / 1;
-}
-.tab-group--enhanced > .tab-group__item {
-  grid-area: 2 / 1;
-  display: grid;
-}
-.tab-group--enhanced .tab-group__panel[hidden] {
-  display: block;
-  visibility: hidden;
-}
-/* Tabs rendered as buttons (Markdown). */
-button.tab-group__tab {
-  border: 0;
-  background: none;
-  font-family: inherit;
-}
-
 /* Scroll container so many tabs never overflow the page (Reflow). */
 .tab-group__bar {
   position: relative;
@@ -74,7 +49,8 @@ button.tab-group__tab {
   scrollbar-width: thin;
 }
 
-.tab-group__list {
+/* Prefixed with .tab-group to outrank the `ul`/`li` rules of MarkdownContent. */
+.tab-group .tab-group__list {
   position: relative;
   z-index: 1;
   display: flex;
@@ -84,8 +60,9 @@ button.tab-group__tab {
   list-style: none;
 }
 
-.tab-group__tab {
+.tab-group .tab-group__tab {
   flex: none;
+  margin: 0;
   padding: var(--space-sm) var(--space-md);
   min-block-size: 2.75rem;
   display: inline-flex;
@@ -126,9 +103,10 @@ button.tab-group__tab {
   color: var(--color-text-primary);
 }
 
-/* Angular Aria marks inactive panels with `inert` but does not hide them. */
+/* Angular Aria marks inactive panels with `inert` but does not hide them.
+   They stay in the grid cell (see above) so the group height does not change. */
 .tab-group__panel[inert] {
-  display: none;
+  visibility: hidden;
 }
 
 /* Fallback: no anchor positioning, mark the selected tab directly. */
