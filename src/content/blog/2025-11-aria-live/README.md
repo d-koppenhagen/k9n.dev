@@ -560,71 +560,22 @@ This is invaluable when you have multiple live regions and need to figure out wh
 
 Now let's see how to make them work in practice — using the **global live announcer pattern**, since it's the most robust option across all three frameworks.
 
-### Angular
+Pick your framework. Each tab contains everything you need: installation, setup, and a usage example with the same save button.
 
+:::tabs toc
+
+:::tab "Angular"
 Angular already ships an accessibility helper called [LiveAnnouncer](https://material.angular.dev/cdk/a11y/overview#liveannouncer) in the Angular CDK.
 
 ```bash
 ng add @angular/cdk
 ```
 
-Once you have installed the CDK (which I recommend since it also has other nice helpers for supporting accessibility), you can inject the `LiveAnnouncer` wherever you need it (see [Announcing from a component](#announcing-from-a-component)). The CDK automatically creates a hidden live region and manages timing — no manual DOM work needed.
+Once you have installed the CDK (which I recommend since it also has other nice helpers for supporting accessibility), you can inject the `LiveAnnouncer` wherever you need it (see the example below). The CDK automatically creates a hidden live region and manages timing — no manual DOM work needed.
 
-### Vue 3
-
-For Vue applications, I recommend using [vue-a11y/vue-announcer](https://github.com/vue-a11y/vue-announcer).
-
-```bash
-npm install @vue-a11y/announcer@next # Vue 3
-# OR:
-npm install @vue-a11y/announcer      # Vue 2
-```
-
-Once installed, setup the `VueAnnouncer` for your `App`.
+Announcing a message from a component looks like this:
 
 ```ts
-// main.ts
-import { createApp } from 'vue'
-import App from './App.vue'
-import router from './router'
-
-import VueAnnouncer from '@vue-a11y/announcer'
-import '@vue-a11y/announcer/dist/style.css'
-
-createApp(App)
-  .use(VueAnnouncer)
-  .use(router)
-  .mount('#app');
-```
-
-After that, place the component containing the global live region(s) in your main component:
-
-```html
-<!-- App.vue -->
-<template>
-  <VueAnnouncer class="sr-only" />
-  <!-- ... -->
-</template>
-```
-
-The last step is to use the composable `useAnnouncer` which pushes messages into the live region (see [Announcing from a component](#announcing-from-a-component)).
-
-### React
-
-For React, I recommend using [@react-aria/live-announcer](https://react-spectrum.adobe.com/blog/building-a-combobox.html#voiceover):
-
-```bash
-npm install @react-aria/live-announcer
-```
-
-After installation, you can call the `announce` function which will set up the global live region if not already present and push the message into it (see [Announcing from a component](#announcing-from-a-component)). The library handles the DOM manipulation and timing automatically, making it a reliable choice for production apps.
-
-### Announcing from a component
-
-Once the setup is done, announcing a message looks very similar in all three frameworks. Here is the same save button in each of them:
-
-:::tabs
-```ts tab="Angular"
 // save-button.ts
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, inject } from '@angular/core';
@@ -644,8 +595,46 @@ export class SaveButton {
   }
 }
 ```
+:::
 
-```html tab="Vue 3"
+:::tab "Vue 3"
+For Vue applications, I recommend using [vue-a11y/vue-announcer](https://github.com/vue-a11y/vue-announcer).
+
+```bash
+npm install @vue-a11y/announcer@next # Vue 3
+# OR:
+npm install @vue-a11y/announcer      # Vue 2
+```
+
+Once installed, setup the `VueAnnouncer` for your `App`.
+
+```ts
+// main.ts
+import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router'
+import VueAnnouncer from '@vue-a11y/announcer'
+import '@vue-a11y/announcer/dist/style.css'
+
+createApp(App)
+  .use(VueAnnouncer)
+  .use(router)
+  .mount('#app');
+```
+
+After that, place the component containing the global live region(s) in your main component:
+
+```html
+<!-- App.vue -->
+<template>
+  <VueAnnouncer class="sr-only" />
+  <!-- ... -->
+</template>
+```
+
+The last step is to use the composable `useAnnouncer` which pushes messages into the live region (see the example below):
+
+```html
 <!-- SaveButton.vue -->
 <template>
   <button @click="onSave">Save</button>
@@ -661,8 +650,18 @@ function onSave() {
 }
 </script>
 ```
+:::
 
-```tsx tab="React"
+:::tab "React"
+For React, I recommend using [@react-aria/live-announcer](https://react-spectrum.adobe.com/blog/building-a-combobox.html#voiceover):
+
+```bash
+npm install @react-aria/live-announcer
+```
+
+After installation, you can call the `announce` function which will set up the global live region if not already present and push the message into it (see the example below). The library handles the DOM manipulation and timing automatically, making it a reliable choice for production apps.
+
+```tsx
 // SaveButton.tsx
 import { announce } from '@react-aria/live-announcer';
 
@@ -674,6 +673,8 @@ function SaveButton() {
   return <button onClick={handleSave}>Save</button>;
 }
 ```
+:::
+
 :::
 
 ---
