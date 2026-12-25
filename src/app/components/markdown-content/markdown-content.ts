@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MermaidRender } from '../../directives/mermaid-render/mermaid-render';
+import { TabsEnhance } from '../../directives/tabs-enhance/tabs-enhance';
 import { ImageLightbox } from '../image-lightbox/image-lightbox';
 
 @Component({
@@ -14,7 +15,7 @@ import { ImageLightbox } from '../image-lightbox/image-lightbox';
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './markdown-content.html',
   styleUrl: './markdown-content.css',
-  imports: [MermaidRender, ImageLightbox],
+  imports: [MermaidRender, TabsEnhance, ImageLightbox],
 })
 export class MarkdownContent {
   private readonly sanitizer = inject(DomSanitizer);

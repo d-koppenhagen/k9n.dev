@@ -8,6 +8,10 @@
         <target> Skip to content
 </target>
       </trans-unit>
+      <trans-unit id="markdownTabs.label" datatype="html">
+        <source>Codebeispiele</source>
+        <target>Code examples</target>
+      </trans-unit>
       <trans-unit id="layout.articleDetail.sidebar.ariaLabel" datatype="html">
         <source>Artikelnavigation</source>
         <target>Article navigation</target>

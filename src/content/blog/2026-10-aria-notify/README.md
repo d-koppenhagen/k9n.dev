@@ -81,16 +81,18 @@ The same discipline applies here as it does with live regions: `normal` should c
 
 Because an announcement is spoken aloud, the screen reader needs to know which voice to use, meaning the accent and pronunciation, and it works that out from the `lang` attribute. `ariaNotify()` resolves the language from the `lang` on the element you call it on; if that element has none, it walks up to the nearest ancestor with a `lang`, and if there's nothing anywhere up the tree, it falls back to the user agent's default. So the voice follows the element:
 
-```html
+:::tabs
+```html tab="HTML"
 <div lang="de">
   <button id="save">Speichern</button>
 </div>
 ```
 
-```js
+```js tab="JavaScript"
 // Announced with a German voice, because the button inherits lang="de"
 document.getElementById('save').ariaNotify('Entwurf gespeichert.');
 ```
+:::
 
 This is a concrete, practical reason to keep `lang` accurate throughout your markup, and it matters most in multilingual apps where the announcement language should track the content language rather than the UI chrome. Keep in mind that announcing from `document` instead of a specific element hands the decision to the `<html>` element's `lang` (or the UA default), so your document's root language needs to be correct too.
 
@@ -170,13 +172,14 @@ One honest caveat about this check: `'ariaNotify' in document` tests for *browse
 
 The `announceViaLiveRegion()` fallback is exactly the global announcer from [the live region article](/blog/2025-11-aria-live): a persistently-mounted, visually-hidden region whose text content you clear and then rewrite to trigger the announcement. Mount the two regions once at app startup, and the fallback has somewhere to write:
 
-```html
+:::tabs
+```html tab="HTML"
 <!-- Mounted once, at app startup -->
 <div id="aria-live-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <div id="aria-live-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
 ```
 
-```js
+```js tab="JavaScript"
 function announceViaLiveRegion(message, assertive = false) {
   const id = assertive ? 'aria-live-assertive' : 'aria-live-polite';
   const region = document.getElementById(id);
@@ -188,6 +191,7 @@ function announceViaLiveRegion(message, assertive = false) {
   }, 150);
 }
 ```
+:::
 
 With this in place you get the clean native behavior on modern browsers and the battle-tested fallback everywhere else, all behind a single `announce()` call with no branching leaking into your application code. And the nice part is that this is a transitional arrangement with a built-in exit: as the established announcer libraries (Angular CDK's `LiveAnnouncer`, `@vue-a11y/announcer`, `@react-aria/live-announcer`) adopt `ariaNotify()` under the hood, you'll inherit the browser-level enhancement for free just by keeping your dependencies current. They can only hedge the same browser-versus-browser gap you can, though, so the deeper reason to keep a live region around, uneven support on the screen reader side, stays true until that side of the matrix matures. Until then, the wrapper above is a small, portable piece you can drop into any codebase.
 

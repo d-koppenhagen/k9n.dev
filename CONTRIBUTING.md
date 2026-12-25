@@ -181,6 +181,24 @@ language: en
 4. Add dev and build configurations in `angular.json`
 5. Update the language switcher component and redirect logic
 
+## Code Tabs in Markdown
+
+Consecutive code blocks in any Markdown content (blog, talks, projects) can be shown as tabs. Wrap them in a `:::tabs` container. Each fenced block becomes one tab, and `tab="…"` sets the label (default: the language name):
+
+````markdown
+:::tabs
+```html tab="HTML"
+<button>Save</button>
+```
+
+```js tab="JavaScript"
+document.querySelector('button').focus();
+```
+:::
+````
+
+Without JavaScript all blocks are shown one below another. An unclosed container, or one that holds anything other than code blocks, is rendered as plain Markdown.
+
 ## Testing
 
 ```bash
