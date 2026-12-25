@@ -312,13 +312,13 @@
         </context-group>
       </trans-unit>
       <trans-unit id="markdownTabs.label" datatype="html">
-        <source>Codebeispiele</source>
+        <source>Varianten</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/markdown-tabs/markdown-tabs.ts</context>
-          <context context-type="linenumber">35</context>
+          <context context-type="linenumber">65</context>
         </context-group>
-        <note priority="1" from="description">Accessible name of a group of code tabs</note>
-        <note priority="1" from="meaning">code tabs</note>
+        <note priority="1" from="description">Accessible name of a group of tabs</note>
+        <note priority="1" from="meaning">tabs</note>
       </trans-unit>
       <trans-unit id="nav.ariaLabel" datatype="html">
         <source>Hauptnavigation</source>

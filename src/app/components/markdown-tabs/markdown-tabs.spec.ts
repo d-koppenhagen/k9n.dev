@@ -1,16 +1,37 @@
+import { PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MarkdownTab, MarkdownTabs } from './markdown-tabs';
+import { TabFragment } from './tab-fragment';
 
 describe('MarkdownTabs', () => {
   const tabs: MarkdownTab[] = [
-    { label: 'HTML', html: '<pre class="shiki" style="color:#fff"><code>html code</code></pre>' },
-    { label: 'JavaScript', html: '<pre class="shiki"><code>js code</code></pre>' },
-    { label: 'CSS', html: '<pre class="shiki"><code>css code</code></pre>' },
+    { label: 'HTML', id: 'html', html: '<pre class="shiki" style="color:#fff"><code>html code</code></pre>' },
+    { label: 'JavaScript', id: 'javascript', html: '<pre class="shiki"><code>js code</code></pre>' },
+    { label: 'CSS', id: 'css', html: '<pre class="shiki"><code>css code</code></pre>' },
   ];
 
-  function setup(input: MarkdownTab[] = tabs) {
+  const fragment = signal<string | null>(null);
+  let scrollIntoView: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    fragment.set(null);
+    scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView as unknown as typeof Element.prototype.scrollIntoView;
+    TestBed.configureTestingModule({
+      providers: [{ provide: TabFragment, useValue: { fragment: fragment.asReadonly() } }],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  function setup(input: MarkdownTab[] = tabs, options: { toc?: boolean } = {}) {
     const fixture = TestBed.createComponent(MarkdownTabs);
+    document.body.appendChild(fixture.nativeElement);
     fixture.componentRef.setInput('tabs', input);
+    fixture.componentRef.setInput('toc', options.toc ?? false);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     const tabEls = () => Array.from(el.querySelectorAll<HTMLElement>('[role="tab"]'));
@@ -66,9 +87,115 @@ describe('MarkdownTabs', () => {
 
   it('updates when the tabs change', () => {
     const { fixture, el, tabEls } = setup();
-    fixture.componentRef.setInput('tabs', [{ label: 'Only', html: '<pre>one</pre>' }]);
+    fixture.componentRef.setInput('tabs', [{ label: 'Only', id: 'only', html: '<pre>one</pre>' }]);
     fixture.detectChanges();
     expect(tabEls().map((tab) => tab.textContent?.trim())).toEqual(['Only']);
     expect(el.querySelector('[role="tabpanel"]')?.textContent).toBe('one');
+  });
+
+  it('sets the tab ids on the role="tab" elements', () => {
+    const { tabEls } = setup();
+    expect(tabEls().map((tab) => tab.id)).toEqual(['html', 'javascript', 'css']);
+  });
+
+  describe('URL fragment', () => {
+    const selected = (tabEls: () => HTMLElement[]) => tabEls().map((tab) => tab.getAttribute('aria-selected'));
+
+    it('selects the tab whose id equals the fragment and scrolls to it', async () => {
+      const { fixture, tabEls } = setup();
+      fragment.set('css');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(selected(tabEls)).toEqual(['false', 'false', 'true']);
+      expect(scrollIntoView).toHaveBeenCalled();
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('css'));
+    });
+
+    it('selects the tab containing the target element of an inactive panel and scrolls to it', async () => {
+      const withTarget: MarkdownTab[] = [
+        { label: 'A', id: 'a', html: '<p>a</p>' },
+        { label: 'B', id: 'b', html: '<h3 id="deep">Deep</h3><p>b</p>' },
+      ];
+      const { fixture, tabEls } = setup(withTarget);
+      fragment.set('deep');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(selected(tabEls)).toEqual(['false', 'true']);
+      expect(scrollIntoView.mock.contexts.at(-1)).toBe(document.getElementById('deep'));
+    });
+
+    it('ignores fragments that match nothing in the group', async () => {
+      const { fixture, tabEls } = setup();
+      const outside = document.createElement('p');
+      outside.id = 'elsewhere';
+      document.body.appendChild(outside);
+      for (const value of ['unknown', 'elsewhere']) {
+        fragment.set(value);
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+      expect(selected(tabEls)).toEqual(['true', 'false', 'false']);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+
+    it('does not move focus', async () => {
+      const { fixture } = setup();
+      const before = document.activeElement;
+      fragment.set('css');
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(before);
+    });
+
+    it('writes the id of a clicked tab to the fragment for toc groups only', () => {
+      const replaceState = vi.spyOn(window.history, 'replaceState');
+      const toc = setup(tabs, { toc: true });
+      toc.tabEls()[1].click();
+      toc.fixture.detectChanges();
+      expect(replaceState).toHaveBeenCalledTimes(1);
+      expect(replaceState.mock.calls[0][2]).toMatch(/#javascript$/);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      replaceState.mockClear();
+      const plain = setup(tabs, { toc: false });
+      plain.tabEls()[1].click();
+      plain.fixture.detectChanges();
+      expect(replaceState).not.toHaveBeenCalled();
+    });
+
+    it('keeps keyboard navigation working in toc groups and updates the fragment', () => {
+      const replaceState = vi.spyOn(window.history, 'replaceState');
+      const { fixture, tabEls, press } = setup(tabs, { toc: true });
+      tabEls()[0].focus();
+      press(tabEls()[0], 'ArrowRight');
+      fixture.detectChanges();
+      expect(selected(tabEls)).toEqual(['false', 'true', 'false']);
+      press(tabEls()[1], 'End');
+      fixture.detectChanges();
+      expect(selected(tabEls)).toEqual(['false', 'false', 'true']);
+      expect(replaceState.mock.calls.at(-1)?.[2]).toMatch(/#css$/);
+    });
+  });
+
+  describe('on the server', () => {
+    it('renders the first tab selected with all panels and never touches the URL or scrolls', () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: PLATFORM_ID, useValue: 'server' },
+          { provide: TabFragment, useValue: { fragment: signal('css').asReadonly() } },
+        ],
+      });
+      const replaceState = vi.spyOn(window.history, 'replaceState');
+      scrollIntoView = vi.fn();
+      Element.prototype.scrollIntoView = scrollIntoView as unknown as typeof Element.prototype.scrollIntoView;
+      const { el, tabEls, fixture } = setup(tabs, { toc: true });
+      expect(tabEls().map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+      expect(el.textContent).toContain('css code');
+      tabEls()[1].click();
+      fixture.detectChanges();
+      expect(replaceState).not.toHaveBeenCalled();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
   });
 });

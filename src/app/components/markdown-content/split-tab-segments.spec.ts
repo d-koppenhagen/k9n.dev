@@ -1,7 +1,10 @@
 import { splitTabSegments } from './split-tab-segments';
 
-const group = (...tabs: [string, string][]) =>
-  `<!--tabs-start-->\n${tabs.map(([label, html]) => `<!--tab:${encodeURIComponent(label)}-->\n${html}`).join('')}<!--tabs-end-->\n`;
+const group = (...tabs: [string, string][]) => groupWith('', ...tabs);
+const groupWith = (flag: string, ...tabs: [string, string][]) =>
+  `<!--tabs-start${flag}-->\n${tabs
+    .map(([label, html]) => `<!--tab:${encodeURIComponent(label)}:${encodeURIComponent(label.toLowerCase().replace(/\W+/g, '-'))}-->\n${html}`)
+    .join('')}<!--tabs-end-->\n`;
 
 describe('splitTabSegments', () => {
   it('returns a single html segment when there are no markers', () => {
@@ -15,9 +18,10 @@ describe('splitTabSegments', () => {
       { type: 'html', html: '<p>Before</p>' },
       {
         type: 'tabs',
+        toc: false,
         tabs: [
-          { label: 'HTML', html: '<pre>a</pre>' },
-          { label: 'JS & CSS', html: '<pre>b</pre>' },
+          { label: 'HTML', id: 'html', html: '<pre>a</pre>' },
+          { label: 'JS & CSS', id: 'js-css', html: '<pre>b</pre>' },
         ],
       },
       { type: 'html', html: '\n<p>After</p>' },
@@ -32,7 +36,7 @@ describe('splitTabSegments', () => {
   it('decodes encoded labels and tolerates invalid encoding', () => {
     const html = '<!--tabs-start--><!--tab:%E0%A4%A--><pre>x</pre><!--tabs-end-->';
     expect(splitTabSegments(html)).toEqual([
-      { type: 'tabs', tabs: [{ label: '%E0%A4%A', html: '<pre>x</pre>' }] },
+      { type: 'tabs', toc: false, tabs: [{ label: '%E0%A4%A', id: 'tab-0', html: '<pre>x</pre>' }] },
     ]);
   });
 
@@ -65,7 +69,29 @@ describe('splitTabSegments', () => {
     const segments = splitTabSegments(html);
     expect(segments).toEqual([
       { type: 'html', html: '<!--tabs-start-->' },
-      { type: 'tabs', tabs: [{ label: 'A', html: '<pre>1</pre>' }] },
+      { type: 'tabs', toc: false, tabs: [{ label: 'A', id: 'a', html: '<pre>1</pre>' }] },
     ]);
+  });
+  it('reads the toc flag and decodes ids', () => {
+    const html = '<!--tabs-start:toc--><!--tab:Vue%203:vue-3--><p>x</p><!--tab:%C3%84:%C3%A4--><p>y</p><!--tabs-end-->';
+    expect(splitTabSegments(html)).toEqual([
+      {
+        type: 'tabs',
+        toc: true,
+        tabs: [
+          { label: 'Vue 3', id: 'vue-3', html: '<p>x</p>' },
+          { label: 'Ä', id: 'ä', html: '<p>y</p>' },
+        ],
+      },
+    ]);
+  });
+  it('falls back to an index based id for markers without id', () => {
+    const html = '<!--tabs-start--><!--tab:A--><p>x</p><!--tab:B:--><p>y</p><!--tabs-end-->';
+    const [segment] = splitTabSegments(html);
+    expect(segment.type === 'tabs' && segment.tabs.map((tab) => tab.id)).toEqual(['tab-0', 'tab-1']);
+  });
+  it('keeps a stray toc start marker out of the tab panel', () => {
+    const segments = splitTabSegments(`<!--tabs-start:toc-->${groupWith(':toc', ['A', '<p>1</p>'])}`);
+    expect(segments.map((segment) => segment.type)).toEqual(['html', 'tabs']);
   });
 });

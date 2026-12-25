@@ -10,7 +10,7 @@
  * Unparseable segments render as plain text rather than failing.
  */
 
-import { Marked, type MarkedExtension, type Tokens } from 'marked';
+import { Marked, type MarkedExtension, type Parser, type Token, type Tokens } from 'marked';
 import { gfmHeadingId, getHeadingList, resetHeadings } from 'marked-gfm-heading-id';
 import markedShiki from 'marked-shiki';
 import { createHighlighter, type Highlighter } from 'shiki';
@@ -102,64 +102,190 @@ function relativeImageExtension(slug?: string, imageBasePath = 'images/blog'): M
 }
 
 /**
- * Block extension for `:::tabs ... :::` containers. Each fenced code block inside
- * becomes one tab; the `tab="Label"` meta of the info string is the label and
- * falls back to the language name.
+ * Block extension for `:::tabs ... :::` containers with generic tabs.
  *
- * Output is a sequence of HTML comment markers around the highlighted blocks:
- * `<!--tabs-start-->`, then per tab `<!--tab:<encodeURIComponent(label)>-->` plus
- * the panel HTML, then `<!--tabs-end-->`. The Angular `MarkdownContent` component
- * splits the HTML at these markers and renders the groups with `MarkdownTabs`.
- * Unprocessed, the comments are invisible and the code blocks stay readable.
- * Containers that are unclosed or hold anything but code blocks are not matched
- * and render as ordinary Markdown.
+ * ```
+ * :::tabs [toc]
+ * :::tab "Label"
+ * Any block Markdown, several code blocks ...
+ * :::
+ * :::
+ * ```
+ *
+ * Shorthand: a fenced code block with `tab="Label"` in its info string directly
+ * inside `:::tabs` becomes a tab holding just that code block.
+ *
+ * Parsing is stack based: only openers carry a name, a bare `:::` closes the
+ * innermost open container. Lines inside fenced code blocks are ignored by the
+ * scanner. Tab bodies are lexed as ordinary block Markdown.
+ *
+ * Output is a sequence of HTML comment markers around the rendered tab bodies:
+ * `<!--tabs-start-->` (or `<!--tabs-start:toc-->`), then per tab
+ * `<!--tab:<label>:<id>-->` (both percent-encoded) plus the panel HTML, then
+ * `<!--tabs-end-->`. The Angular `MarkdownContent` component splits the HTML at
+ * these markers and renders the groups with `MarkdownTabs`. Unprocessed, the
+ * comments are invisible and the content stays readable.
+ *
+ * Tab ids are allocated through the heading renderer of marked-gfm-heading-id, so
+ * they share its slug de-duplication with real headings. For `toc` groups the
+ * entry is a level 3 heading and thereby appears in the TOC.
+ * Malformed containers (unclosed, empty, foreign content directly in the group,
+ * nested groups) are not matched and render as ordinary Markdown.
  */
+interface TabEntry {
+  label: string;
+  tokens: Token[];
+}
 interface TabsToken extends Tokens.Generic {
   type: 'tabs';
-  tabs: { label: string; code: Tokens.Code }[];
+  toc: boolean;
+  tabs: TabEntry[];
 }
 /** Percent-encodes a label for use in an HTML comment: no `-` or `!` left, so `--`, `-->` and `--!>` cannot occur. */
 function encodeMarkerLabel(label: string): string {
   return encodeURIComponent(label).replace(/[-!]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 const TAB_META = /\btab=(?:"([^"]*)"|'([^']*)')/;
+const TABS_OPENER = /^:::tabs(?:[ \t]+(toc))?[ \t]*$/;
+const TAB_OPENER = /^:::tab(?:[ \t]+(?:"([^"]*)"|'([^']*)'))?[ \t]*$/;
+const CONTAINER_CLOSE = /^:::[ \t]*$/;
+const CONTAINER_OPENER = /^:::[A-Za-z]/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+interface Fence {
+  char: string;
+  length: number;
+  info: string;
+}
+function openFence(line: string): Fence | undefined {
+  const match = FENCE.exec(line);
+  if (!match) return undefined;
+  const info = match[2];
+  if (match[1][0] === '`' && info.includes('`')) return undefined;
+  return { char: match[1][0], length: match[1].length, info: info.trim() };
+}
+function closesFence(line: string, fence: Fence): boolean {
+  const match = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+  return !!match && match[1][0] === fence.char && match[1].length >= fence.length;
+}
+/** Index of the line closing the fence opened at `start`, or -1. */
+function findFenceEnd(lines: string[], start: number, fence: Fence): number {
+  for (let i = start + 1; i < lines.length; i++) {
+    if (closesFence(lines[i], fence)) return i;
+  }
+  return -1;
+}
+/** Index of the bare `:::` closing the container whose body starts at `start`, or -1. */
+function findContainerEnd(lines: string[], start: number): number {
+  let depth = 1;
+  for (let i = start; i < lines.length; i++) {
+    const fence = openFence(lines[i]);
+    if (fence) {
+      const end = findFenceEnd(lines, i, fence);
+      if (end === -1) return -1;
+      i = end;
+    } else if (CONTAINER_CLOSE.test(lines[i])) {
+      depth--;
+      if (depth === 0) return i;
+    } else if (CONTAINER_OPENER.test(lines[i])) {
+      depth++;
+    }
+  }
+  return -1;
+}
 function tabsExtension(): MarkedExtension {
+  let insideTabs = false;
   return {
     extensions: [
       {
         name: 'tabs',
         level: 'block',
-        start: (src: string) => src.match(/^:::tabs[ \t]*$/m)?.index,
+        start: (src: string) => src.match(/^:::tabs\b/m)?.index,
         tokenizer(this, src: string): TabsToken | undefined {
-          const match = /^:::tabs[ \t]*\n([\s\S]*?)\n:::[ \t]*(?:\n|$)/.exec(src);
-          if (!match) return undefined;
-          const inner = this.lexer.blockTokens(match[1], []);
-          const tabs: TabsToken['tabs'] = [];
-          for (const token of inner) {
-            if (token.type === 'space') continue;
-            if (token.type !== 'code') return undefined;
-            const code = token as Tokens.Code;
-            const info = code.lang ?? '';
-            const meta = TAB_META.exec(info);
-            const lang = info.replace(TAB_META, '').trim().split(/\s+/)[0] || undefined;
-            code.lang = lang;
-            tabs.push({ label: (meta?.[1] ?? meta?.[2] ?? lang ?? 'Code').trim() || 'Code', code });
+          if (insideTabs) return undefined;
+          try {
+            const lines = src.split('\n');
+            const opener = TABS_OPENER.exec(lines[0]);
+            if (!opener) return undefined;
+            const entries: { label?: string; body: string; shorthand?: boolean }[] = [];
+            let end = -1;
+            for (let i = 1; i < lines.length && end === -1; i++) {
+              const line = lines[i];
+              if (line.trim() === '') continue;
+              if (CONTAINER_CLOSE.test(line)) {
+                end = i;
+                continue;
+              }
+              const tab = TAB_OPENER.exec(line);
+              if (tab) {
+                const close = findContainerEnd(lines, i + 1);
+                if (close === -1) return undefined;
+                entries.push({ label: (tab[1] ?? tab[2] ?? '').trim(), body: lines.slice(i + 1, close).join('\n') });
+                i = close;
+                continue;
+              }
+              const fence = openFence(line);
+              if (fence && TAB_META.test(fence.info)) {
+                const close = findFenceEnd(lines, i, fence);
+                if (close === -1) return undefined;
+                const meta = TAB_META.exec(fence.info);
+                const lang = fence.info.replace(TAB_META, '').trim().split(/\s+/)[0] ?? '';
+                const fenceMark = line.trim().slice(0, fence.length);
+                const body = [`${fenceMark}${lang}`, ...lines.slice(i + 1, close + 1)].join('\n');
+                entries.push({ label: (meta?.[1] ?? meta?.[2] ?? '').trim() || lang, body, shorthand: true });
+                i = close;
+                continue;
+              }
+              return undefined;
+            }
+            if (end === -1 || entries.length === 0) return undefined;
+            insideTabs = true;
+            let tabs: TabEntry[];
+            try {
+              tabs = entries.map((entry, index) => ({
+                label: entry.label || `Tab ${index + 1}`,
+                tokens: this.lexer.blockTokens(entry.body, []),
+              }));
+            } finally {
+              insideTabs = false;
+            }
+            const raw = lines.slice(0, end + 1).join('\n') + (end < lines.length - 1 ? '\n' : '');
+            // `tokens` lets walkTokens (shiki highlighting) reach the code blocks.
+            return { type: 'tabs', raw, toc: !!opener[1], tabs, tokens: tabs.flatMap((tab) => tab.tokens) };
+          } catch {
+            return undefined;
           }
-          if (tabs.length === 0) return undefined;
-          // `tokens` lets walkTokens (shiki highlighting) reach the code blocks.
-          return { type: 'tabs', raw: match[0], tabs, tokens: tabs.map((tab) => tab.code) };
         },
         renderer(this, token: Tokens.Generic): string {
-          const items = (token as TabsToken).tabs
-            .map(({ label, code }) => `<!--tab:${encodeMarkerLabel(label)}-->\n${this.parser.parse([code])}`)
+          const { toc, tabs } = token as TabsToken;
+          const items = tabs
+            .map(({ label, tokens }) => {
+              const id = allocateTabId(this.parser, label, toc ? 3 : 6);
+              return `<!--tab:${encodeMarkerLabel(label)}:${encodeMarkerLabel(id)}-->\n${this.parser.parse(tokens)}`;
+            })
             .join('');
-          return `<!--tabs-start-->\n${items}<!--tabs-end-->\n`;
+          return `<!--tabs-start${toc ? ':toc' : ''}-->\n${items}<!--tabs-end-->\n`;
         },
       },
     ],
   };
 }
-
+/**
+ * Allocates a unique id for a tab through the heading renderer, so it shares the
+ * slug de-duplication of real headings. Depth 6 entries never reach the TOC
+ * (`renderMarkdown` only keeps levels 2 and 3).
+ */
+function allocateTabId(parser: Parser, label: string, depth: number): string {
+  parser.renderer.heading({
+    type: 'heading',
+    raw: label,
+    text: label,
+    depth,
+    tokens: [{ type: 'text', raw: label, text: label }],
+  });
+  const id = getHeadingList().at(-1)?.id ?? '';
+  // A label without slug characters (e.g. "!!!") yields an empty id: allocate a generic one instead.
+  return id || (label === 'tab' ? 'tab' : allocateTabId(parser, 'tab', depth));
+}
 /**
  * Renders a markdown string to HTML with syntax highlighting, heading IDs,
  * external link attributes, and TOC heading extraction.

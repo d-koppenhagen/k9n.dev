@@ -10,7 +10,7 @@
       (selectedTabChange)="selected.set($event)"
     >
       @for (tab of tabs(); track tab.value) {
-        <li ngTab class="tab-group__tab" [value]="tab.value" [disabled]="!!tab.disabled">
+        <li ngTab class="tab-group__tab" [id]="tabId(tab)" [value]="tab.value" [disabled]="!!tab.disabled">
           {{ tab.label }}
         </li>
       }
