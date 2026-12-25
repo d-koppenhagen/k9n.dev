@@ -96,4 +96,19 @@ describe('TabGroup', () => {
     expect(one.getAttribute('tabindex')).toBe('0');
     expect(two.getAttribute('tabindex')).toBe('-1');
   });
+
+  it('sets a given tab id on the role="tab" element and generates unique ids otherwise', () => {
+    const fixture = TestBed.createComponent(TabGroup);
+    fixture.componentRef.setInput('label', 'Ids');
+    fixture.componentRef.setInput('tabs', [
+      { value: 'a', id: 'vue-3', label: 'A', html: '<p>Alpha</p>' },
+      { value: 'b', label: 'B', html: '<p>Beta</p>' },
+    ]);
+    fixture.detectChanges();
+    const [a, b] = tabs(fixture.nativeElement);
+    expect(a.id).toBe('vue-3');
+    expect(b.id).toMatch(/^app-tab-group-\d+-tab-b$/);
+    const panel = fixture.nativeElement.querySelector(`#${a.getAttribute('aria-controls')}`);
+    expect(panel?.getAttribute('aria-labelledby')).toBe('vue-3');
+  });
 });

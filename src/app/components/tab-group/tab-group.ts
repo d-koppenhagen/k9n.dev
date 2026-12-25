@@ -14,6 +14,8 @@ import { TabPanelContent } from './tab-panel-content';
 export interface TabItem {
   /** Unique value linking a tab to its panel. */
   value: string;
+  /** Optional id of the `role="tab"` element (e.g. a URL fragment target). Must be unique on the page. */
+  id?: string;
   /** Visible tab label. */
   label: string;
   disabled?: boolean;
@@ -36,6 +38,9 @@ export interface TabItem {
   styleUrl: './tab-group.css',
 })
 export class TabGroup {
+  private static nextGroupId = 0;
+  private readonly groupId = `app-tab-group-${TabGroup.nextGroupId++}`;
+
   /** Tabs to render. */
   readonly tabs = input.required<TabItem[]>();
 
@@ -56,6 +61,10 @@ export class TabGroup {
   protected readonly activeValue = computed(
     () => this.selected() ?? this.tabs().find((tab) => !tab.disabled)?.value,
   );
+
+  protected tabId(tab: TabItem): string {
+    return tab.id ?? `${this.groupId}-tab-${tab.value}`;
+  }
 
   protected panelTemplate(value: string) {
     return this.panels().find((panel) => panel.value() === value)?.template ?? null;

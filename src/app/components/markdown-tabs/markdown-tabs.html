@@ -1,1 +1,1 @@
-<app-tab-group [tabs]="items()" [label]="label" />
+<app-tab-group [tabs]="items()" [label]="label" [selected]="selected()" (selectedChange)="selectTab($event)" />

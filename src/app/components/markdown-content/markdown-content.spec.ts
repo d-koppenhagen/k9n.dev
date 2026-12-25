@@ -84,8 +84,8 @@ describe('MarkdownContent', () => {
 
   describe('code tabs', () => {
     const tabsHtml =
-      '<!--tabs-start-->\n<!--tab:HTML-->\n<pre><code>html code</code></pre>\n' +
-      '<!--tab:JS%20x-->\n<pre><code>js code</code></pre>\n<!--tabs-end-->\n';
+      '<!--tabs-start-->\n<!--tab:HTML:html-->\n<pre><code>html code</code></pre>\n' +
+      '<!--tab:JS%20x:js-x-->\n<pre><code>js code</code></pre>\n<!--tabs-end-->\n';
 
     it('should render tab groups as tabs inside the article and keep surrounding html', () => {
       const fixture = createComponent(`<p>Before</p>${tabsHtml}<p>After</p>`);
@@ -96,6 +96,18 @@ describe('MarkdownContent', () => {
       expect(article.textContent).toContain('Before');
       expect(article.textContent).toContain('After');
       expect(article.textContent).toContain('js code');
+    });
+
+    it('should render generic tabs with prose, ids and the toc flag', () => {
+      const html =
+        '<!--tabs-start:toc-->\n<!--tab:Angular:angular-->\n<p>Intro <a href="#x">link</a></p>\n<pre><code>a</code></pre>\n' +
+        '<!--tab:Vue%203:vue-3-->\n<p>Vue text</p>\n<!--tabs-end-->\n';
+      const fixture = createComponent(html);
+      const article = fixture.nativeElement.querySelector('article.markdown-content');
+      const tabs = Array.from(article.querySelectorAll('[role="tab"]')) as HTMLElement[];
+      expect(tabs.map((tab) => tab.id)).toEqual(['angular', 'vue-3']);
+      expect(article.querySelector('[role="tabpanel"] a')?.getAttribute('href')).toBe('#x');
+      expect(article.textContent).toContain('Vue text');
     });
 
     it('should fall back to plain html for unbalanced markers', () => {

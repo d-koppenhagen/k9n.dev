@@ -9,8 +9,8 @@
 </target>
       </trans-unit>
       <trans-unit id="markdownTabs.label" datatype="html">
-        <source>Codebeispiele</source>
-        <target>Code examples</target>
+        <source>Varianten</source>
+        <target>Variants</target>
       </trans-unit>
       <trans-unit id="layout.articleDetail.sidebar.ariaLabel" datatype="html">
         <source>Artikelnavigation</source>

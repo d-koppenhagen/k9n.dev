@@ -9,38 +9,30 @@
   --tab-group-accent: var(--color-accent);
   --tab-group-active-color: var(--color-accent);
 }
-/* All panels share one grid cell, so the group keeps the height of the
-   tallest panel and content below does not jump when switching tabs. */
+/* The active panel sizes to its own content, so the group height changes with the
+   active tab. Inactive panels are hidden (see `[inert]` below). */
 .tab-group {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
-.tab-group > .tab-group__bar {
-  grid-area: 1 / 1;
-}
-.tab-group > .tab-group__panel {
-  grid-area: 2 / 1;
-}
-/* Code tabs from Markdown: panel and active tab share the shiki theme background. */
+
+/* Tabs from Markdown: the panel holds arbitrary block content (prose, lists, several
+   code blocks), so it uses the neutral surface. Code blocks keep their shiki theme. */
 .markdown-tabs {
   display: block;
   margin-block-end: var(--space-xl);
 }
-.markdown-tabs .tab-group {
-  /* background of the shiki theme "github-dark-high-contrast" (scripts/markdown.ts) */
-  --tab-group-surface: #0a0c10;
-  --tab-group-accent: #9d96f0;
-  --tab-group-active-color: #f0f3f6;
-}
+/* `#tab-id` targets stay below the sticky header through `scroll-padding-top` on html (styles.css). */
 .markdown-tabs .tab-group__panel {
-  padding: 0;
-  overflow: hidden;
+  min-inline-size: 0;
 }
-.markdown-tabs .tab-group__panel pre {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
+.markdown-tabs .tab-group__panel > div > :first-child {
+  margin-block-start: 0;
 }
+.markdown-tabs .tab-group__panel > div > :last-child {
+  margin-block-end: 0;
+}
+
 /* Scroll container so many tabs never overflow the page (Reflow). */
 .tab-group__bar {
   position: relative;
@@ -103,10 +95,10 @@
   color: var(--color-text-primary);
 }
 
-/* Angular Aria marks inactive panels with `inert` but does not hide them.
-   They stay in the grid cell (see above) so the group height does not change. */
+/* Angular Aria marks inactive panels with `inert` but does not hide them. Their
+   content stays in the DOM (prerendered HTML, find in page of the markup) but takes no space. */
 .tab-group__panel[inert] {
-  visibility: hidden;
+  display: none;
 }
 
 /* Fallback: no anchor positioning, mark the selected tab directly. */

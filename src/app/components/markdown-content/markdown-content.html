@@ -1,7 +1,7 @@
 <article #contentArticle class="markdown-content" [appMermaidRender]="content()">
   @for (segment of segments(); track $index) {
     @if (segment.type === 'tabs') {
-      <app-markdown-tabs [tabs]="segment.tabs" />
+      <app-markdown-tabs [tabs]="segment.tabs" [toc]="segment.toc" />
     } @else {
       <div class="markdown-segment" [innerHTML]="segment.trustedHtml"></div>
     }

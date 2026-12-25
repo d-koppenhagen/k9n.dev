@@ -181,23 +181,66 @@ language: en
 4. Add dev and build configurations in `angular.json`
 5. Update the language switcher component and redirect logic
 
-## Code Tabs in Markdown
+## Tabs in Markdown
 
-Consecutive code blocks in any Markdown content (blog, talks, projects) can be shown as tabs. Wrap them in a `:::tabs` container. Each fenced block becomes one tab, and `tab="…"` sets the label (default: the language name):
+Any Markdown content (blog, talks, projects) can contain tabs. A tab holds arbitrary block Markdown: text, links, images, lists, several code blocks.
 
 ````markdown
-:::tabs
-```html tab="HTML"
-<button>Save</button>
-```
+:::tabs toc
 
-```js tab="JavaScript"
-document.querySelector('button').focus();
+:::tab "Angular"
+Any Markdown, several code blocks, text …
+
+```bash
+ng add @angular/cdk
 ```
+:::
+
+:::tab "React"
+…
+:::
+
 :::
 ````
 
-Without JavaScript all blocks are shown one below another. An unclosed container, or one that holds anything other than code blocks, is rendered as plain Markdown.
+- Only openers carry a name (`:::tabs`, `:::tab "Label"`). A bare `:::` closes the innermost open container.
+- Lines inside fenced code blocks (``` or ~~~, any length) are ignored by the container scanner, so a code block may contain `:::`.
+- Label: quoted string after `tab` (`"…"` or `'…'`). Without a label the tab is called `Tab 1`, `Tab 2`, …
+- Shorthand: inside `:::tabs`, a fenced code block with `tab="Label"` in its info string becomes a tab holding just that block (label fallback: the language name):
+
+  ````markdown
+  :::tabs
+  ```html tab="HTML"
+  <button>Save</button>
+  ```
+  ```js tab="JavaScript"
+  document.querySelector('button').focus();
+  ```
+  :::
+  ````
+
+- Malformed input (unclosed container, `:::tab` outside `:::tabs`, empty group, other content directly inside the group) is rendered as plain Markdown. It never fails the build.
+
+### Table of contents (`toc`)
+
+`:::tabs toc` adds every tab of the group to the table of contents as a level 3 entry (below the preceding h2). Without `toc`, tab labels do not appear in the TOC.
+
+### URL fragments
+
+- Every tab gets an id: the slug of its label, de-duplicated together with the heading ids (`Angular` → `#angular`, `Vue 3` → `#vue-3`; a tab named like an existing heading gets `-1`). The id is on the `role="tab"` element. Labels are not translated.
+- A URL fragment equal to a tab id selects that tab and scrolls to it. A fragment that points to an element inside an inactive tab (for example a heading) selects the containing tab, then scrolls to the element. Direct loads and Router navigation (TOC links) both work.
+- Clicking a tab of a `toc` group writes its id to the URL (`history.replaceState`: no scrolling, no new history entry). Other groups never change the URL.
+- The server renders the first tab and has no fragment; the tab is selected after hydration.
+
+### Behaviour and limitations
+
+- The height of a tab group follows the active tab. The group is shorter or taller when you switch tabs, content below moves accordingly.
+- All panels are in the prerendered HTML. Without JavaScript only the first tab is shown.
+- Nested tab groups are not supported (a `:::tabs` inside a tab stays plain text).
+- There is no scroll-spy in the table of contents, so headings inside inactive tabs cannot leave it with a stuck highlight.
+- Inactive panels are `display: none`. Mermaid diagrams inside tabs are rendered once when the page loads (also in hidden panels) and are not re-rendered when their tab is shown. Not verified in a browser: if a diagram in a non-first tab looks wrong, put it in the first tab or outside the tabs. Images in inactive tabs cannot be opened in the lightbox until their tab is shown.
+- If a `toc` group tab was clicked (URL rewritten by `replaceState`), the Router still holds the old URL. Links to the fragment the Router already holds are treated as an ignored same-URL navigation; `TabFragment` handles that event, so the tab is selected anyway.
+- dev.to export (`scripts/devto-update.js`) flattens tabs into `#### Label` sections.
 
 ## Testing
 
