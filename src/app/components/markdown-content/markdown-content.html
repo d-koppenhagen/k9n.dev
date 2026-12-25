@@ -1,11 +1,12 @@
-<article
-  #contentArticle
-  class="markdown-content"
-  [innerHTML]="trustedHtml()"
-  [appMermaidRender]="content()"
-  [appTabsEnhance]="content()"
-></article>
-
+<article #contentArticle class="markdown-content" [appMermaidRender]="content()">
+  @for (segment of segments(); track $index) {
+    @if (segment.type === 'tabs') {
+      <app-markdown-tabs [tabs]="segment.tabs" />
+    } @else {
+      <div class="markdown-segment" [innerHTML]="segment.trustedHtml"></div>
+    }
+  }
+</article>
 <app-image-lightbox
   [container]="contentArticle"
   [trigger]="content()"

@@ -85,8 +85,11 @@
 :host ::ng-deep strong { font-weight: 600; }
 
 /* First/last child margin reset */
-:host ::ng-deep .markdown-content > :first-child { margin-block-start: 0; }
-:host ::ng-deep .markdown-content > :last-child { margin-block-end: 0; }
+:host ::ng-deep .markdown-segment { display: contents; }
+:host ::ng-deep .markdown-content > :first-child,
+:host ::ng-deep .markdown-content > .markdown-segment:first-child > :first-child { margin-block-start: 0; }
+:host ::ng-deep .markdown-content > :last-child,
+:host ::ng-deep .markdown-content > .markdown-segment:last-child > :last-child { margin-block-end: 0; }
 
 /* GFM: Task lists */
 :host ::ng-deep ul:has(> li > input[type="checkbox"]) { list-style: none; padding-inline-start: var(--space-md); }

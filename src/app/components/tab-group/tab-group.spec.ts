@@ -42,15 +42,30 @@ describe('TabGroup', () => {
     expect(el.querySelectorAll('[role="tabpanel"]').length).toBe(3);
   });
 
-  it('selects the first enabled tab by default and shows only its panel', () => {
+  it('selects the first enabled tab by default and makes only its panel active', () => {
     const { el } = setup();
     const [one, two] = tabs(el);
     expect(one.getAttribute('aria-selected')).toBe('true');
     expect(two.getAttribute('aria-selected')).toBe('false');
-    expect(el.textContent).toContain('First panel');
-    expect(el.textContent).not.toContain('Second panel');
+    const panels = Array.from(el.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    expect(panels.map((panel) => panel.hasAttribute('inert'))).toEqual([false, true, true]);
+    expect(panels[0].textContent).toContain('First panel');
   });
 
+  it('renders template panels lazily and html panels eagerly', () => {
+    const { el } = setup();
+    expect(el.textContent).toContain('First panel');
+    expect(el.textContent).not.toContain('Second panel');
+    const fixture = TestBed.createComponent(TabGroup);
+    fixture.componentRef.setInput('label', 'Html');
+    fixture.componentRef.setInput('tabs', [
+      { value: 'a', label: 'A', html: '<p>Alpha</p>' },
+      { value: 'b', label: 'B', html: '<p>Beta</p>' },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Alpha');
+    expect(fixture.nativeElement.textContent).toContain('Beta');
+  });
   it('links each tab to its panel via aria-controls and aria-labelledby', () => {
     const { el } = setup();
     const [one] = tabs(el);
@@ -65,7 +80,9 @@ describe('TabGroup', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.selected()).toBe('two');
     expect(tabs(el)[1].getAttribute('aria-selected')).toBe('true');
-    expect(el.textContent).toContain('Second panel');
+    const panels = Array.from(el.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    expect(panels[1].hasAttribute('inert')).toBe(false);
+    expect(panels[0].hasAttribute('inert')).toBe(true);
   });
 
   it('marks disabled tabs with aria-disabled', () => {

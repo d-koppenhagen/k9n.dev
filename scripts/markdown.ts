@@ -106,14 +106,21 @@ function relativeImageExtension(slug?: string, imageBasePath = 'images/blog'): M
  * becomes one tab; the `tab="Label"` meta of the info string is the label and
  * falls back to the language name.
  *
- * Output is static HTML (label + panel per block) that stays readable without
- * JavaScript. The TabsEnhance directive upgrades `[data-tabs]` at runtime.
+ * Output is a sequence of HTML comment markers around the highlighted blocks:
+ * `<!--tabs-start-->`, then per tab `<!--tab:<encodeURIComponent(label)>-->` plus
+ * the panel HTML, then `<!--tabs-end-->`. The Angular `MarkdownContent` component
+ * splits the HTML at these markers and renders the groups with `MarkdownTabs`.
+ * Unprocessed, the comments are invisible and the code blocks stay readable.
  * Containers that are unclosed or hold anything but code blocks are not matched
  * and render as ordinary Markdown.
  */
 interface TabsToken extends Tokens.Generic {
   type: 'tabs';
   tabs: { label: string; code: Tokens.Code }[];
+}
+/** Percent-encodes a label for use in an HTML comment: no `-` or `!` left, so `--`, `-->` and `--!>` cannot occur. */
+function encodeMarkerLabel(label: string): string {
+  return encodeURIComponent(label).replace(/[-!]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
 }
 const TAB_META = /\btab=(?:"([^"]*)"|'([^']*)')/;
 function tabsExtension(): MarkedExtension {
@@ -144,13 +151,9 @@ function tabsExtension(): MarkedExtension {
         },
         renderer(this, token: Tokens.Generic): string {
           const items = (token as TabsToken).tabs
-            .map(
-              ({ label, code }) =>
-                `<div class="tab-group__item"><p class="tab-group__label">${escapeHtml(label)}</p>` +
-                `<div class="tab-group__panel">${this.parser.parse([code])}</div></div>`,
-            )
+            .map(({ label, code }) => `<!--tab:${encodeMarkerLabel(label)}-->\n${this.parser.parse([code])}`)
             .join('');
-          return `<div class="tab-group" data-tabs>${items}</div>\n`;
+          return `<!--tabs-start-->\n${items}<!--tabs-end-->\n`;
         },
       },
     ],

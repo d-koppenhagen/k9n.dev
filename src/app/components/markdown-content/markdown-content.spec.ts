@@ -68,7 +68,7 @@ describe('MarkdownContent', () => {
     it('should render empty content when content is empty string', () => {
       const fixture = createComponent('');
       const el = fixture.nativeElement.querySelector('.markdown-content');
-      expect(el.innerHTML.trim()).toBe('');
+      expect(el.textContent.trim()).toBe('');
     });
   });
 
@@ -79,6 +79,42 @@ describe('MarkdownContent', () => {
       const el = fixture.nativeElement.querySelector('.markdown-content');
       expect(el.querySelector('pre')).toBeTruthy();
       expect(el.querySelector('code')).toBeTruthy();
+    });
+  });
+
+  describe('code tabs', () => {
+    const tabsHtml =
+      '<!--tabs-start-->\n<!--tab:HTML-->\n<pre><code>html code</code></pre>\n' +
+      '<!--tab:JS%20x-->\n<pre><code>js code</code></pre>\n<!--tabs-end-->\n';
+
+    it('should render tab groups as tabs inside the article and keep surrounding html', () => {
+      const fixture = createComponent(`<p>Before</p>${tabsHtml}<p>After</p>`);
+      const article = fixture.nativeElement.querySelector('article.markdown-content');
+      const tabs = Array.from(article.querySelectorAll('[role="tab"]')) as HTMLElement[];
+      expect(tabs.map((tab) => tab.textContent?.trim())).toEqual(['HTML', 'JS x']);
+      expect(article.querySelectorAll('[role="tabpanel"]')).toHaveLength(2);
+      expect(article.textContent).toContain('Before');
+      expect(article.textContent).toContain('After');
+      expect(article.textContent).toContain('js code');
+    });
+
+    it('should fall back to plain html for unbalanced markers', () => {
+      const fixture = createComponent('<!--tabs-start--><pre><code>solo</code></pre>');
+      const article = fixture.nativeElement.querySelector('.markdown-content');
+      expect(article.querySelector('[role="tablist"]')).toBeNull();
+      expect(article.querySelector('pre')?.textContent).toBe('solo');
+    });
+
+    it('should update when the content changes', () => {
+      const fixture = TestBed.createComponent(MarkdownContent);
+      fixture.componentRef.setInput('content', tabsHtml);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[role="tablist"]')).not.toBeNull();
+      fixture.componentRef.setInput('content', '<p>Plain</p>');
+      fixture.detectChanges();
+      const article = fixture.nativeElement.querySelector('.markdown-content');
+      expect(article.querySelector('[role="tablist"]')).toBeNull();
+      expect(article.textContent).toContain('Plain');
     });
   });
 });
