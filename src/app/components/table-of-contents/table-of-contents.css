@@ -1,5 +1,5 @@
-/* Box visuals (padding, surface, radius, border) now come from the wrapping
-   <app-card>. The .toc <nav> remains the internal scroll container below. */
+/* Box visuals (surface, radius, border) come from the wrapping <app-card>.
+   The .toc <nav> is the internal scroll container and carries the padding. */
 
     /* Constrain the TOC to the viewport space below the sticky header so it
        never runs off-screen; scroll internally when the list is longer.
@@ -28,8 +28,10 @@
        viewport and not a noticeable visual shrink. */
     @media (min-width: 1024px) {
       .toc {
+        /* The card padding now lives inside this nav (see .toc below), so the
+           nav box grows by 2 * --space-lg; the cap shrinks accordingly. */
         max-height: calc(
-          100dvh - var(--nav-height) - 4 * var(--space-lg) - 6px
+          100dvh - var(--nav-height) - 2 * var(--space-lg) - 6px
         );
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -81,3 +83,290 @@
       outline: 3px solid var(--color-focus-ring);
       outline-offset: 1px;
     }
+
+/* ---------------------------------------------------------------------------
+   Active section (Chromium 140+): the browser tracks which heading is
+   currently in view and exposes it as :target-current on the matching link.
+   No JavaScript involved; other browsers simply skip the highlight.
+   --------------------------------------------------------------------------- */
+@supports selector(:target-current) {
+  .toc__list {
+    scroll-target-group: auto;
+  }
+  .toc__link:target-current {
+    color: var(--color-accent);
+    background-color: var(--color-accent-subtle);
+    font-weight: 600;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Rail morph. The TOC does not own any scroll timeline; it only reads
+     --reader-progress   0 = full card, 1 = slim rail (inherited, default 0)
+     --reader-rail-shift horizontal offset towards the viewport edge (default 0)
+   The article layout drives both while the title scrolls out of view, so the
+   TOC stays a plain card everywhere else (e.g. Storybook, mobile).
+   In rail mode each heading turns into a tick (longer for h2); hover or
+   keyboard focus expands it back to the full list via --toc-open.
+   --------------------------------------------------------------------------- */
+@property --toc-open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:host {
+  display: block;
+}
+
+/* Mobile-first: the inline card is replaced by the floating trigger + dialog. */
+.toc-card {
+  display: none;
+  --toc-p: var(--reader-progress, 0);
+  --toc-rail-size: 3rem;
+  --toc-m: calc(var(--toc-p) * (1 - var(--toc-open)));
+
+  position: relative;
+  z-index: 1;
+  margin-inline-start: auto;
+  inline-size: calc(100% - var(--toc-m) * (100% - var(--toc-rail-size)));
+  overflow: hidden;
+  translate: calc(var(--toc-p) * var(--reader-rail-shift, 0px)) 0;
+  border-radius: calc(var(--radius-md) + var(--toc-m) * (var(--toc-rail-size) / 2 - var(--radius-md)));
+  box-shadow: 0 8px 24px rgb(0 0 0 / calc(0.14 * var(--toc-p)));
+  transition:
+    --toc-open var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+/* The padding sits on the inner scroll container instead of the card, so the
+   scrollbar runs along the card's edge and the list scrolls under the full
+   box instead of being cut off at the padding (card uses padding="none"). */
+.toc {
+  padding: calc(var(--space-lg) - var(--toc-m) * (var(--space-lg) - var(--space-sm)));
+}
+
+.toc-card:hover,
+.toc-card:focus-within {
+  --toc-open: 1;
+}
+
+.toc__title {
+  max-block-size: calc((1 - var(--toc-m)) * 3rem);
+  margin-block-end: calc((1 - var(--toc-m)) * var(--space-md));
+  overflow: hidden;
+  opacity: calc(1 - var(--toc-m) * 1.5);
+}
+
+.toc__list {
+  gap: calc((1 - var(--toc-m)) * var(--space-xs) + var(--toc-m) * 2px);
+}
+
+.toc__item--h3 {
+  padding-inline-start: calc((1 - var(--toc-m)) * var(--space-lg));
+}
+
+.toc__link {
+  position: relative;
+  /* Collapse wrapped text to one slim row in rail mode; the generous upper
+     bound keeps long headings fully visible when expanded. */
+  max-block-size: calc(var(--toc-m) * 0.75rem + (1 - var(--toc-m)) * 10rem);
+  padding-block: calc((1 - var(--toc-m)) * var(--space-xs));
+  padding-inline: calc((1 - var(--toc-m)) * var(--space-sm));
+  overflow: hidden;
+  /* Fade the text out; the tick takes over. The text stays in the DOM and
+     accessibility tree, so screen readers are unaffected. */
+  color: color-mix(in srgb, var(--color-text-secondary) calc((1 - var(--toc-m)) * 100%), transparent);
+  /* overflow: hidden would clip an outside outline once collapsing starts. */
+  outline-offset: calc(1px - var(--toc-m) * 4px);
+}
+
+.toc__link::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  inline-size: 0.5rem;
+  block-size: 2px;
+  border-radius: 1px;
+  background-color: var(--color-text-secondary);
+  /* Ticks appear only in the last part of the morph so they don't overlap
+     the still-visible link text. */
+  opacity: clamp(0, (var(--toc-m) - 0.6) * 2.5, 1);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.toc__item:not(.toc__item--h3) > .toc__link::after {
+  inline-size: 1rem;
+}
+
+@supports selector(:target-current) {
+  .toc__link:target-current {
+    color: color-mix(in srgb, var(--color-accent) calc((1 - var(--toc-m)) * 100%), transparent);
+    background-color: color-mix(in srgb, var(--color-accent-subtle) calc((1 - var(--toc-m)) * 100%), transparent);
+  }
+  .toc__link:target-current::after {
+    background-color: var(--color-accent);
+    block-size: 3px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toc-card {
+    display: block;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile: floating trigger + modal bottom sheet
+   --------------------------------------------------------------------------- */
+.toc-trigger {
+  position: fixed;
+  inset-block-end: var(--space-md);
+  inset-inline-end: var(--space-md);
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2.75rem;
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: 999px;
+  background-color: var(--color-accent);
+  color: var(--color-text-on-accent);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.toc-trigger:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.toc-trigger:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .toc-trigger {
+    display: none;
+  }
+}
+
+.toc-dialog {
+  /* Rail morph never applies inside the dialog. */
+  --toc-m: 0;
+
+  inline-size: 100%;
+  max-inline-size: 100%;
+  max-block-size: 80dvh;
+  margin: auto 0 0;
+  padding: 0;
+  border: none;
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.toc-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.toc-dialog::backdrop {
+  background-color: rgb(0 0 0 / 0.45);
+}
+
+.toc-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border-block-end: 1px solid var(--color-border-subtle);
+}
+
+.toc-dialog__header .toc__title {
+  margin: 0;
+}
+
+.toc-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.toc-dialog__close:hover {
+  background-color: var(--color-accent-subtle);
+  color: var(--color-text-primary);
+}
+
+.toc-dialog__close:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.toc-dialog__nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+
+.toc-dialog .toc__link {
+  /* Comfortable touch targets in the sheet. Stays display: block so inline
+     markup in headings (e.g. <code>) flows as normal text. */
+  padding-block: 0.625rem;
+}
+
+/* Slide-up / fade animation (entry via @starting-style, exit via
+   allow-discrete). Without support the sheet simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .toc-dialog,
+  .toc-dialog::backdrop {
+    transition:
+      translate var(--transition-base),
+      opacity var(--transition-base),
+      overlay var(--transition-base) allow-discrete,
+      display var(--transition-base) allow-discrete;
+  }
+
+  .toc-dialog {
+    translate: 0 100%;
+  }
+
+  .toc-dialog[open] {
+    translate: 0 0;
+  }
+
+  .toc-dialog::backdrop {
+    opacity: 0;
+  }
+
+  .toc-dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .toc-dialog[open] {
+      translate: 0 100%;
+    }
+
+    .toc-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

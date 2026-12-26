@@ -124,4 +124,32 @@ describe('ArticleDetailLayout', () => {
     const content = fixture.nativeElement.querySelector('.article-detail-layout__content');
     expect(content.querySelector('p')?.textContent).toBe('Content without sidebar');
   });
+
+  describe('focus order and skip link', () => {
+    it('should render the sidebar before the content in the DOM', () => {
+      const fixture = createComponent();
+      const body = fixture.nativeElement.querySelector('.article-detail-layout__body') as HTMLElement;
+      const children = Array.from(body.children).map((el) => el.className);
+      expect(children[0]).toContain('article-detail-layout__sidebar');
+      expect(children[1]).toContain('article-detail-layout__content');
+    });
+
+    it('should render a skip link as the first element of the sidebar', () => {
+      const fixture = createComponent();
+      const sidebar = fixture.nativeElement.querySelector('.article-detail-layout__sidebar') as HTMLElement;
+      const skip = sidebar.firstElementChild as HTMLAnchorElement;
+      expect(skip.classList).toContain('article-detail-layout__skip');
+      expect(skip.getAttribute('href')).toBe('#article-content');
+      expect(skip.textContent?.trim()).toBe('Artikelnavigation überspringen');
+    });
+
+    it('should move focus to the content when the skip link is activated', () => {
+      const fixture = createComponent();
+      const skip = fixture.nativeElement.querySelector('.article-detail-layout__skip') as HTMLAnchorElement;
+      const content = fixture.nativeElement.querySelector('#article-content') as HTMLElement;
+      expect(content.getAttribute('tabindex')).toBe('-1');
+      skip.click();
+      expect(document.activeElement).toBe(content);
+    });
+  });
 });

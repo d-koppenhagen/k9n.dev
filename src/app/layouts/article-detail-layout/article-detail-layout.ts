@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
 
 /**
  * Rich article layout with optional hero image and sidebar.
@@ -6,7 +6,8 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  * - [slot="hero"] — Optional full-width hero image
  * - [slot="header"] — Centered header (date, title, author, tags)
  * - [slot="content"] — Main content column (markdown, banners)
- * - [slot="sidebar"] — Sidebar column (TOC, series navigation)
+ * - [slot="sidebar"] — Sidebar column (TOC). Rendered before the content in
+ *   the DOM (logical focus order) together with a skip link to the content.
  *
  * Used by: BlogDetailPage
  */
@@ -21,4 +22,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class ArticleDetailLayout {
   readonly showSidebar = input(true);
+
+  private readonly content = viewChild.required<ElementRef<HTMLElement>>('content');
+
+  /**
+   * Moves focus to the content column. A plain `#article-content` href would
+   * resolve against <base href> and trigger a full navigation, so the default
+   * is prevented (same approach as the global "skip to content" link).
+   */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.content().nativeElement.focus();
+  }
 }

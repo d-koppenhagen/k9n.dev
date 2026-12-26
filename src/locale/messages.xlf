@@ -30,7 +30,7 @@
         <source>Seite geladen</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/app.ts</context>
-          <context context-type="linenumber">106</context>
+          <context context-type="linenumber">130</context>
         </context-group>
         <note priority="1" from="description">Default page loaded announcement</note>
         <note priority="1" from="meaning">route announcement</note>
@@ -497,6 +497,10 @@
           <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
           <context context-type="linenumber">3</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
+          <context context-type="linenumber">42,43</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="toc.title" datatype="html">
         <source>Inhalt</source>
@@ -504,8 +508,30 @@
           <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
           <context context-type="linenumber">4,6</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
+          <context context-type="linenumber">25,28</context>
+        </context-group>
         <note priority="1" from="description">Table of contents heading</note>
         <note priority="1" from="meaning">section heading</note>
+      </trans-unit>
+      <trans-unit id="toc.mobileTrigger" datatype="html">
+        <source>Inhalt</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
+          <context context-type="linenumber">20,23</context>
+        </context-group>
+        <note priority="1" from="description">Opens the table of contents on mobile</note>
+        <note priority="1" from="meaning">button</note>
+      </trans-unit>
+      <trans-unit id="toc.dialog.close.ariaLabel" datatype="html">
+        <source>Inhaltsverzeichnis schließen</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/table-of-contents/table-of-contents.html</context>
+          <context context-type="linenumber">31,32</context>
+        </context-group>
+        <note priority="1" from="description">Closes the table of contents dialog</note>
+        <note priority="1" from="meaning">aria label</note>
       </trans-unit>
       <trans-unit id="theme.group.ariaLabel" datatype="html">
         <source>Design-Auswahl</source>
@@ -545,8 +571,17 @@
         <source>Artikelnavigation</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/layouts/article-detail-layout/article-detail-layout.html</context>
-          <context context-type="linenumber">18,19</context>
+          <context context-type="linenumber">15,16</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="layout.articleDetail.skipSidebar" datatype="html">
+        <source>Artikelnavigation überspringen</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/layouts/article-detail-layout/article-detail-layout.html</context>
+          <context context-type="linenumber">23,28</context>
+        </context-group>
+        <note priority="1" from="description">Skips the article navigation (table of contents)</note>
+        <note priority="1" from="meaning">skip link</note>
       </trans-unit>
       <trans-unit id="contentListLayout.grid.ariaLabel" datatype="html">
         <source>Inhaltsliste</source>

@@ -1,10 +1,31 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
 import { ArticleDetailLayout } from './article-detail-layout';
+import { TableOfContents, type Heading } from '../../components/table-of-contents/table-of-contents';
+
+const readerHeadings: Heading[] = [
+  { id: 'reader-intro', text: 'Introduction', level: 2 },
+  { id: 'reader-basics', text: 'The Basics', level: 2 },
+  { id: 'reader-politeness', text: 'Politeness Levels', level: 3 },
+  { id: 'reader-pitfalls', text: 'Common Pitfalls', level: 2 },
+  { id: 'reader-frameworks', text: 'Frameworks', level: 3 },
+  { id: 'reader-conclusion', text: 'Conclusion', level: 2 },
+];
+
+const loremParagraph = `<p style="line-height: 1.7; margin-bottom: 1.5rem;">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>`;
+
+const readerSections = readerHeadings
+  .map((h) => {
+    const tag = h.level === 2 ? 'h2' : 'h3';
+    return `<${tag} id="${h.id}" style="font-weight: 700; margin: 2rem 0 1rem; scroll-margin-top: 6rem;">${h.text}</${tag}>${loremParagraph.repeat(3)}`;
+  })
+  .join('');
 
 const meta: Meta<ArticleDetailLayout> = {
   title: 'Layouts/ArticleDetailLayout',
   component: ArticleDetailLayout,
   tags: ['autodocs'],
+  decorators: [moduleMetadata({ imports: [TableOfContents] })],
   argTypes: {
     showSidebar: {
       control: 'boolean',
@@ -102,6 +123,36 @@ export const WithoutHero: Story = {
             <h3 style="font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem;">Sidebar</h3>
             <p style="font-size: 0.875rem; color: var(--color-text-secondary);">Sidebar content here</p>
           </nav>
+        </div>
+      </app-article-detail-layout>
+    `,
+  }),
+};
+
+/**
+ * Scroll-driven reader mode (Chromium, desktop ≥ 1024px, no reduced motion).
+ * Scroll past the title: the table of contents morphs into a rail at the
+ * viewport edge and the content glides to the centre on a paper surface.
+ * Open the story in its own canvas for the full effect.
+ */
+export const ReaderMode: Story = {
+  args: {
+    showSidebar: true,
+  },
+  parameters: {
+    layout: 'fullscreen',
+  },
+  render: (args) => ({
+    props: { ...args, headings: readerHeadings },
+    template: `
+      <app-article-detail-layout [showSidebar]="showSidebar">
+        <div slot="header">
+          <h1 style="font-family: var(--font-heading); font-size: clamp(2rem, 1.5rem + 2.5vw, 3.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-block: 4rem 1.5rem;">Reader Mode While Scrolling</h1>
+          <p style="color: var(--color-text-secondary);">Scroll down to see the reader mode.</p>
+        </div>
+        <div slot="content">${readerSections}</div>
+        <div slot="sidebar">
+          <app-table-of-contents [headings]="headings" />
         </div>
       </app-article-detail-layout>
     `,

@@ -2,24 +2,31 @@
   <div class="article-detail-layout__hero">
     <ng-content select="[slot=hero]" />
   </div>
-
   <header class="article-detail-layout__header">
     <ng-content select="[slot=header]" />
   </header>
-
   <div class="article-detail-layout__body">
-    <div class="article-detail-layout__content">
-      <ng-content select="[slot=content]" />
-    </div>
-
+    <!-- The sidebar (table of contents) comes before the content in the DOM so
+         keyboard and screen reader users reach it before reading; the grid
+         places it visually on the right on desktop. -->
     @if (showSidebar()) {
       <aside
         class="article-detail-layout__sidebar"
         aria-label="Artikelnavigation"
         i18n-aria-label="@@layout.articleDetail.sidebar.ariaLabel"
       >
+        <a
+          class="article-detail-layout__skip"
+          href="#article-content"
+          (click)="skipToContent($event)"
+          i18n="skip link|Skips the article navigation (table of contents)@@layout.articleDetail.skipSidebar"
+          >Artikelnavigation überspringen</a
+        >
         <ng-content select="[slot=sidebar]" />
       </aside>
     }
+    <div #content id="article-content" class="article-detail-layout__content" tabindex="-1">
+      <ng-content select="[slot=content]" />
+    </div>
   </div>
 </article>

@@ -28,7 +28,9 @@
 .article-detail-layout__body {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-2xl);
+  /* Mobile: the sidebar only holds fixed-position UI (floating TOC trigger),
+     so no gap; the desktop grid adds it back. */
+  gap: 0;
   max-width: var(--content-max-width);
   margin-inline: auto;
 }
@@ -41,6 +43,44 @@
 
 .article-detail-layout__content {
   min-width: 0;
+  /* Focus target of the skip link; keep it clear of the sticky header. */
+  scroll-margin-block-start: calc(var(--nav-height) + var(--space-md));
+}
+.article-detail-layout__content:focus {
+  outline: none;
+}
+
+/* Skip link: visually hidden until focused. Only useful next to the desktop
+   sidebar list; on mobile the sidebar is a single floating button. */
+.article-detail-layout__skip {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .article-detail-layout__skip {
+    display: block;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .article-detail-layout__skip:focus {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-accent);
+    color: var(--color-text-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 2px;
+  }
 }
 
 /* Desktop: wider padding, rounded hero */
@@ -56,23 +96,75 @@
   }
 }
 
-/* Large desktop: 2-column layout with sticky sidebar */
+/* Large desktop: 2-column layout with sticky sidebar. The sidebar precedes
+   the content in the DOM; explicit grid placement puts it on the right
+   without reordering (DOM order = focus order). */
 @media (min-width: 1024px) {
-  :host(.article-detail-layout--with-sidebar) .article-detail-layout__body,
-  app-article-detail-layout.article-detail-layout--with-sidebar .article-detail-layout__body {
+  .article-detail-layout__body {
+    gap: var(--space-2xl);
+  }
+  :host(.article-detail-layout--with-sidebar) .article-detail-layout__body {
     grid-template-columns: 1fr 280px;
   }
-
-  :host(.article-detail-layout--with-sidebar) .article-detail-layout__sidebar,
-  app-article-detail-layout.article-detail-layout--with-sidebar .article-detail-layout__sidebar {
-    order: 1;
+  :host(.article-detail-layout--with-sidebar) .article-detail-layout__sidebar {
+    grid-column: 2;
+    grid-row: 1;
     position: sticky;
     top: calc(var(--nav-height) + var(--space-lg));
     align-self: start;
   }
+  :host(.article-detail-layout--with-sidebar) .article-detail-layout__content {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+/* ---------------------------------------------------------------------------
+   Reader mode (scroll-driven, Chromium). While the article header scrolls out
+   of view, --reader-progress runs from 0 to 1 on the whole article. Children
+   consume it:
+   - the content column glides to the optical centre (background unchanged),
+   - projected sidebar content (the table of contents) morphs into a rail at
+     the viewport edge, using --reader-rail-shift for the distance.
+   Only with a sidebar, on desktop and without a reduced-motion preference.
+   Elsewhere the progress stays 0 and the page looks as before.
+   --------------------------------------------------------------------------- */
+@keyframes reader-progress {
+  from {
+    --reader-progress: 0;
+  }
+  to {
+    --reader-progress: 1;
+  }
+}
 
-  :host(.article-detail-layout--with-sidebar) .article-detail-layout__content,
-  app-article-detail-layout.article-detail-layout--with-sidebar .article-detail-layout__content {
-    order: 0;
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :host(.article-detail-layout--with-sidebar) .article-detail-layout {
+      --reader-sidebar-width: 280px;
+      /* Hoist the header's timeline so the whole article can use it. */
+      timeline-scope: --article-header;
+      animation: reader-progress linear both;
+      animation-timeline: --article-header;
+      animation-range: exit 0% exit 100%;
+    }
+
+    :host(.article-detail-layout--with-sidebar) .article-detail-layout__header {
+      view-timeline: --article-header block;
+      /* The sticky site navigation covers the top of the viewport. */
+      view-timeline-inset: var(--nav-height) 0;
+    }
+
+    :host(.article-detail-layout--with-sidebar) .article-detail-layout__content {
+      /* Half of the freed sidebar column (+ gap) centres the text column. */
+      translate: calc(var(--reader-progress) * (var(--reader-sidebar-width) + var(--space-2xl)) / 2) 0;
+    }
+
+    :host(.article-detail-layout--with-sidebar) .article-detail-layout__sidebar {
+      /* From the sidebar's right edge to the viewport edge: half the free
+         space beside the centred layout plus its inline padding, minus a gap. */
+      --reader-rail-shift: calc(
+        (100vw - min(100vw, var(--content-max-width))) / 2 + var(--space-lg) - var(--space-md)
+      );
+    }
   }
 }

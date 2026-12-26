@@ -1,14 +1,59 @@
 @if (headings().length) {
-  <app-card variant="elevated" [interactive]="false" padding="lg">
+  <app-card class="toc-card" variant="elevated" [interactive]="false" padding="none">
     <nav class="toc" aria-label="Inhaltsverzeichnis" i18n-aria-label="@@toc.ariaLabel">
       <h2 class="toc__title" i18n="section heading|Table of contents heading@@toc.title">Inhalt</h2>
-      <ul class="toc__list">
-        @for (heading of headings(); track heading.id) {
-          <li class="toc__item" [class.toc__item--h3]="heading.level === 3">
-            <a class="toc__link" [routerLink]="[]" [fragment]="heading.id" [innerHTML]="heading.text"> </a>
-          </li>
-        }
-      </ul>
+      <ng-container [ngTemplateOutlet]="list" />
     </nav>
   </app-card>
+
+  <button
+    type="button"
+    class="toc-trigger"
+    commandfor="toc-dialog"
+    command="show-modal"
+    aria-haspopup="dialog"
+    (click)="openDialog()"
+  >
+    <svg class="toc-trigger__icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+      <path d="M4 6h16M4 12h10M4 18h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <span i18n="button|Opens the table of contents on mobile@@toc.mobileTrigger">Inhalt</span>
+  </button>
+
+  <dialog #dialog id="toc-dialog" class="toc-dialog" aria-labelledby="toc-dialog-title" closedby="any">
+    <div class="toc-dialog__header">
+      <h2 id="toc-dialog-title" class="toc__title" i18n="section heading|Table of contents heading@@toc.title">Inhalt</h2>
+      <button
+        type="button"
+        class="toc-dialog__close"
+        commandfor="toc-dialog"
+        command="close"
+        aria-label="Inhaltsverzeichnis schließen"
+        i18n-aria-label="aria label|Closes the table of contents dialog@@toc.dialog.close.ariaLabel"
+        (click)="closeDialog()"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <nav
+      class="toc-dialog__nav"
+      aria-label="Inhaltsverzeichnis"
+      i18n-aria-label="@@toc.ariaLabel"
+      (click)="closeDialogAfterNavigation($event)"
+    >
+      <ng-container [ngTemplateOutlet]="list" />
+    </nav>
+  </dialog>
 }
+
+<ng-template #list>
+  <ul class="toc__list">
+    @for (heading of headings(); track heading.id) {
+      <li class="toc__item" [class.toc__item--h3]="heading.level === 3">
+        <a class="toc__link" [routerLink]="[]" [fragment]="heading.id" [innerHTML]="heading.text"> </a>
+      </li>
+    }
+  </ul>
+</ng-template>

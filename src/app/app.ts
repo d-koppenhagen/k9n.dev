@@ -76,11 +76,14 @@ export class App implements AfterViewInit, OnDestroy {
     this.routerSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => {
-        const newPath = event.urlAfterRedirects.split('?')[0];
-        // Skip focus/announcement when only query params changed (e.g. filters)
+        const newPath = event.urlAfterRedirects.split(/[?#]/)[0];
+        // Skip focus/announcement when only query params or the fragment
+        // changed (e.g. filters, table-of-contents links).
         if (newPath !== this.previousPath) {
           this.previousPath = newPath;
           this.handleRouteChange();
+        } else {
+          this.focusFragmentTarget(event.urlAfterRedirects);
         }
       });
   }
@@ -95,6 +98,27 @@ export class App implements AfterViewInit, OnDestroy {
     if (mainEl) {
       mainEl.focus();
     }
+  }
+
+  /**
+   * In-page navigation (e.g. a table-of-contents link): move keyboard focus to
+   * the target so the next Tab continues from there instead of from the link.
+   * The router already scrolls (anchorScrolling), so focusing must not scroll.
+   * Non-focusable targets such as headings get tabindex="-1".
+   */
+  private focusFragmentTarget(url: string): void {
+    const fragment = this.router.parseUrl(url).fragment;
+    if (!fragment) {
+      return;
+    }
+    const target = document.getElementById(fragment);
+    if (!target) {
+      return;
+    }
+    if (target.tabIndex < 0 && !target.hasAttribute('tabindex')) {
+      target.setAttribute('tabindex', '-1');
+    }
+    target.focus({ preventScroll: true });
   }
 
   private handleRouteChange(): void {

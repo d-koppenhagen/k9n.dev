@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 
 describe('App', () => {
@@ -70,5 +71,44 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const footerNav = compiled.querySelector('app-footer nav');
     expect(footerNav?.getAttribute('aria-label')).toBe('Footer-Navigation');
+  });
+
+  describe('in-page fragment navigation', () => {
+    @Component({ template: '<h2 id="section-a">Section A</h2><p>Text</p>' })
+    class FragmentPage {}
+
+    async function setup() {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [App],
+        providers: [provideRouter([{ path: 'post', component: FragmentPage }])],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(App);
+      document.body.appendChild(fixture.nativeElement);
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      await router.navigateByUrl('/post');
+      fixture.detectChanges();
+      return { fixture, router };
+    }
+
+    it('should focus the fragment target instead of the main element', async () => {
+      const { fixture, router } = await setup();
+      await router.navigateByUrl('/post#section-a');
+      fixture.detectChanges();
+      const heading = document.getElementById('section-a') as HTMLElement;
+      expect(document.activeElement).toBe(heading);
+      expect(heading.getAttribute('tabindex')).toBe('-1');
+      fixture.nativeElement.remove();
+    });
+
+    it('should not announce a page load for fragment-only navigation', async () => {
+      const { fixture, router } = await setup();
+      const before = fixture.nativeElement.querySelector('[aria-live]')?.textContent;
+      await router.navigateByUrl('/post#section-a');
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[aria-live]')?.textContent).toBe(before);
+      fixture.nativeElement.remove();
+    });
   });
 });

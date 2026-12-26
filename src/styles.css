@@ -382,3 +382,12 @@ input[type="reset"] {
     animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
+
+/* Scroll progress of the article "reader mode" (0 = top, 1 = title scrolled
+   away). Driven by ArticleDetailLayout, consumed by e.g. TableOfContents.
+   Registered so it can be animated and interpolated. */
+@property --reader-progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}

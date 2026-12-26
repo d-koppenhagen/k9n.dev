@@ -222,6 +222,18 @@
         <source>Serie</source>
         <target>Series</target>
       </trans-unit>
+      <trans-unit id="toc.mobileTrigger" datatype="html">
+        <source>Inhalt</source>
+        <target>Contents</target>
+      </trans-unit>
+      <trans-unit id="toc.dialog.close.ariaLabel" datatype="html">
+        <source>Inhaltsverzeichnis schließen</source>
+        <target>Close table of contents</target>
+      </trans-unit>
+      <trans-unit id="layout.articleDetail.skipSidebar" datatype="html">
+        <source>Artikelnavigation überspringen</source>
+        <target>Skip article navigation</target>
+      </trans-unit>
       <trans-unit id="toc.ariaLabel" datatype="html">
         <source>Inhaltsverzeichnis</source>
         <target>Table of contents</target>
