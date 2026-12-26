@@ -45,25 +45,7 @@
         <span class="blog-detail__author-name">{{ post.author.name }}</span>
       </div>
 
-      @if (post.keywords.length > 0) {
-        <ul
-          class="blog-detail__keywords"
-          aria-label="Schlagwörter"
-          i18n-aria-label="@@page.blogDetail.keywords.ariaLabel"
-        >
-          @for (keyword of post.keywords; track keyword) {
-            <li class="blog-detail__keyword">
-              <a
-                routerLink="/blog"
-                [queryParams]="{ tags: keyword }"
-                [attr.aria-label]="filterByTagLabel + keyword"
-                [title]="filterByTagLabel + keyword"
-                >{{ keyword }}</a
-              >
-            </li>
-          }
-        </ul>
-      }
+      <app-keywords [keywords]="keywordLinks()" [ariaLabel]="keywordsAriaLabel" />
     </div>
 
     <div slot="content" class="blog-detail__content" [attr.lang]="contentLang()">

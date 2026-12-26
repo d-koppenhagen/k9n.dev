@@ -656,18 +656,11 @@
         <note priority="1" from="description">Author label</note>
         <note priority="1" from="meaning">meta label</note>
       </trans-unit>
-      <trans-unit id="page.blogDetail.keywords.ariaLabel" datatype="html">
-        <source>Schlagwörter</source>
-        <context-group purpose="location">
-          <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">51,52</context>
-        </context-group>
-      </trans-unit>
       <trans-unit id="page.blogDetail.notFound.title" datatype="html">
         <source> Beitrag nicht gefunden </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">95,99</context>
+          <context context-type="linenumber">77,81</context>
         </context-group>
         <note priority="1" from="description">Blog post not found title</note>
         <note priority="1" from="meaning">not found title</note>
@@ -676,7 +669,7 @@
         <source> Der gesuchte Blogbeitrag existiert nicht oder wurde entfernt. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">101,106</context>
+          <context context-type="linenumber">83,88</context>
         </context-group>
         <note priority="1" from="description">Blog post not found message</note>
         <note priority="1" from="meaning">not found message</note>
@@ -685,16 +678,23 @@
         <source>← Zurück zum Blog</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">107,111</context>
+          <context context-type="linenumber">89,93</context>
         </context-group>
         <note priority="1" from="description">Back to blog link</note>
         <note priority="1" from="meaning">not found link</note>
+      </trans-unit>
+      <trans-unit id="page.blogDetail.keywords.ariaLabel" datatype="html">
+        <source>Schlagwörter</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="page.blogDetail.keyword.ariaLabel" datatype="html">
         <source>Beiträge filtern nach: </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.ts</context>
-          <context context-type="linenumber">45</context>
+          <context context-type="linenumber">43</context>
         </context-group>
         <note priority="1" from="description">Filter blog posts by tag</note>
         <note priority="1" from="meaning">aria label</note>

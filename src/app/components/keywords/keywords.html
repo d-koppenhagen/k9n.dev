@@ -1,0 +1,15 @@
+@if (keywords().length > 0) {
+  <ul class="keywords" [attr.aria-label]="ariaLabel()">
+    @for (keyword of keywords(); track keyword.text) {
+      <li class="keywords__item">
+        <app-keyword-link
+          [text]="keyword.text"
+          [link]="keyword.link"
+          [queryParams]="keyword.queryParams"
+          [ariaLabel]="keyword.ariaLabel"
+          [title]="keyword.title"
+        />
+      </li>
+    }
+  </ul>
+}
