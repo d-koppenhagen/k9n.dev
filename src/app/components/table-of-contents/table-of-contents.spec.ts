@@ -146,6 +146,7 @@ describe('TableOfContents', () => {
       // jsdom does not implement HTMLDialogElement#close.
       const close = vi.fn();
       Object.defineProperty(dialog, 'close', { value: close, configurable: true });
+      Object.defineProperty(dialog, 'open', { value: true, configurable: true });
       (dialog.querySelector('a.toc__link') as HTMLAnchorElement).click();
       expect(close).toHaveBeenCalled();
     });

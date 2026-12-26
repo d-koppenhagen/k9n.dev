@@ -44,12 +44,13 @@ export class TableOfContents {
   }
 
   /**
-   * Closes the dialog once a heading link was activated. The router then
-   * scrolls to the fragment and the app moves focus to the heading.
+   * Closes the dialog (if open) once a heading link was activated. The router
+   * then scrolls to the fragment and the app moves focus to the heading.
    */
-  protected closeDialogAfterNavigation(event: Event): void {
-    if (event.target instanceof Element && event.target.closest('a')) {
-      this.dialog()?.nativeElement.close();
+  protected closeDialogAfterNavigation(): void {
+    const dialog = this.dialog()?.nativeElement;
+    if (dialog?.open) {
+      dialog.close();
     }
   }
 

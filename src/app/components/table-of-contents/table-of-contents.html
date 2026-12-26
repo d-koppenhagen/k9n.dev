@@ -37,12 +37,7 @@
         </svg>
       </button>
     </div>
-    <nav
-      class="toc-dialog__nav"
-      aria-label="Inhaltsverzeichnis"
-      i18n-aria-label="@@toc.ariaLabel"
-      (click)="closeDialogAfterNavigation($event)"
-    >
+    <nav class="toc-dialog__nav" aria-label="Inhaltsverzeichnis" i18n-aria-label="@@toc.ariaLabel">
       <ng-container [ngTemplateOutlet]="list" />
     </nav>
   </dialog>
@@ -52,7 +47,13 @@
   <ul class="toc__list">
     @for (heading of headings(); track heading.id) {
       <li class="toc__item" [class.toc__item--h3]="heading.level === 3">
-        <a class="toc__link" [routerLink]="[]" [fragment]="heading.id" [innerHTML]="heading.text"> </a>
+        <a
+          class="toc__link"
+          [routerLink]="[]"
+          [fragment]="heading.id"
+          [innerHTML]="heading.text"
+          (click)="closeDialogAfterNavigation()"
+        ></a>
       </li>
     }
   </ul>
