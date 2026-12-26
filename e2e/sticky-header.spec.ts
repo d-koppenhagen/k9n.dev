@@ -19,7 +19,13 @@ const POST = '/blog/2026-10-aria-notify';
  * behavior under test (the offset is identical, only the animation differs).
  */
 async function openStable(page: Page, path: string): Promise<void> {
+  // Reduced motion switches off the scroll-driven TOC rail morph (desktop), so
+  // the TOC stays a plain card and links don't move while being clicked.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => {
+    // Pre-decline analytics so the cookie banner does not cover the floating
+    // mobile TOC trigger.
+    localStorage.setItem('cookieConsent', 'declined');
     const style = document.createElement('style');
     style.textContent = `html { scroll-behavior: auto !important; }`;
     document.documentElement.appendChild(style);
@@ -88,10 +94,26 @@ test.describe('Sticky header (issue #215)', () => {
   test('clicking a table-of-contents link offsets the target below the header', async ({ page }) => {
     await openStable(page, POST);
 
-    const links = page.locator('.toc__link');
+    // Desktop shows the TOC inline in the sidebar; mobile shows a floating
+    // trigger that opens the TOC in a modal dialog.
+    const trigger = page.locator('.toc-trigger');
+    const dialog = page.locator('#toc-dialog');
+    const isMobile = await trigger.isVisible();
+    const links = isMobile
+      ? page.locator('#toc-dialog .toc__link')
+      : page.locator('.toc-card .toc__link');
+    if (isMobile) {
+      await trigger.click();
+      await expect(dialog).toBeVisible();
+    }
     await expect(links.first()).toBeVisible();
     const linkCount = await links.count();
     expect(linkCount).toBeGreaterThan(1);
+
+    if (isMobile) {
+      await dialog.locator('.toc-dialog__close').click();
+      await expect(dialog).toBeHidden();
+    }
 
     // Stabilize the document height before measuring anchor positions.
     await settleLayout(page);
@@ -105,10 +127,18 @@ test.describe('Sticky header (issue #215)', () => {
       const fragment = decodeURIComponent((href ?? '').split('#')[1] ?? '');
       expect(fragment, `TOC link ${index} should carry a fragment`).not.toBe('');
 
-      // On desktop the TOC sits in a sticky sidebar; on mobile it flows inline
-      // near the end of the article. Bring the link into view, then click it.
-      await link.scrollIntoViewIfNeeded();
+      // Desktop: the TOC sits in a sticky sidebar; bring the link into view.
+      // Mobile: open the dialog first; selecting a link closes it again.
+      if (isMobile) {
+        await trigger.click();
+        await expect(dialog).toBeVisible();
+      } else {
+        await link.scrollIntoViewIfNeeded();
+      }
       await link.click();
+      if (isMobile) {
+        await expect(dialog).toBeHidden();
+      }
 
       // The URL hash reflects the clicked fragment (compare decoded forms so
       // encoding differences between browsers don't cause false failures).
@@ -153,7 +183,7 @@ test.describe('Sticky header (issue #215)', () => {
     // Grab a real fragment from the rendered TOC first, so the test is not
     // coupled to a hardcoded heading id that could change with content edits.
     await openStable(page, POST);
-    const href = await page.locator('.toc__link').nth(5).getAttribute('href');
+    const href = await page.locator('.toc-card .toc__link').nth(5).getAttribute('href');
     const fragment = decodeURIComponent((href ?? '').split('#')[1] ?? '');
     expect(fragment).not.toBe('');
 
@@ -202,7 +232,7 @@ test.describe('Content layout around the sticky header (issue #215)', () => {
 
     const viewportWidth = page.viewportSize()?.width ?? 0;
     // The sticky sidebar and the TOC height cap only apply at the desktop
-    // breakpoint (>= 1024px). On narrower layouts the TOC flows inline, so this
+    // breakpoint (>= 1024px). On narrower layouts the TOC lives in a dialog, so this
     // assertion does not apply and the test is skipped deterministically.
     test.skip(viewportWidth < 1024, `TOC height cap only applies >= 1024px (viewport ${viewportWidth}px)`);
 
