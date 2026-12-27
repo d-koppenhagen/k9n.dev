@@ -215,10 +215,12 @@ Blog posts, talks and projects can be written as `.mdx` in addition to `.md`. Bo
 
 ### How to add a component
 
-1. Create an Angular component with an input per prop, and `children = input.required<ContentNode[]>()` if it takes children.
+1. Create an Angular component with an input per prop, and `children = input.required<ContentNode[]>()` if it takes children. Prop names map 1:1 to Angular input names.
 2. Register it in `src/app/components/content-renderer/content-registry.ts` (`CONTENT_COMPONENTS`). Only registered names render; unknown names render nothing.
 3. Add an entry in `scripts/mdx-components.ts` (props, required props, allowed children, parent).
 4. Add a spec and document the component here.
+
+Child-only components like `Tab` are not registry entries. They exist only in `scripts/mdx-components.ts`, and their parent's adapter (here `ContentTabGroup` for `TabGroup`) renders them. `content-registry.spec.ts` checks that every other build-time entry has a runtime entry.
 
 ### Related tools
 

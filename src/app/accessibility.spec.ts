@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import axe, { AxeResults } from 'axe-core';
 import { App } from './app';
+import { ContentRenderer } from './components/content-renderer/content-renderer';
+import type { ContentNode } from './models/content-node.model';
 import { HomePage } from './pages/home/home-page';
 import { ContactPage } from './pages/contact/contact-page';
 import { ImprintPage } from './pages/imprint/imprint-page';
@@ -329,6 +331,32 @@ describe('Accessibility Tests', () => {
 
       const skipLink = fixture.nativeElement.querySelector('.skip-to-content') as HTMLAnchorElement;
       expect(skipLink.textContent?.trim()).toBe('Zum Inhalt springen');
+    });
+  });
+
+  describe('axe-core automated checks - MDX components', () => {
+    it('should have no WCAG AA violations on an MDX tab group', async () => {
+      const tab = (label: string, id: string, html: string): ContentNode => ({
+        type: 'component',
+        component: 'Tab',
+        props: { label, id },
+        children: [{ type: 'html', html }],
+      });
+      const nodes: ContentNode[] = [
+        { type: 'html', html: '<h2 id="intro">Intro</h2><p>Text before the tabs.</p>' },
+        {
+          type: 'component',
+          component: 'TabGroup',
+          props: { toc: true },
+          children: [tab('First', 'first', '<p>First panel</p>'), tab('Second', 'second', '<p>Second panel</p>')],
+        },
+      ];
+      await TestBed.configureTestingModule({ imports: [ContentRenderer] }).compileComponents();
+      const fixture = TestBed.createComponent(ContentRenderer);
+      fixture.componentRef.setInput('nodes', nodes);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelectorAll('[role="tab"]')).toHaveLength(2);
+      await expectNoA11yViolations(fixture.nativeElement);
     });
   });
 });

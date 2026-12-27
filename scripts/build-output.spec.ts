@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -30,8 +31,12 @@ describe('Build Output Integration Tests', () => {
   beforeAll(() => {
     if (!existsSync(DIST_DIR)) {
       throw new Error(
-        `Build output directory not found at ${DIST_DIR}. Run "npm run build:deploy" before running integration tests.`
+        `Build output directory not found at ${DIST_DIR}. Run "pnpm run build:deploy" before running integration tests.`
       );
+    }
+    // A plain "ng build" has no 404.html; it is created by the post-build step.
+    if (!existsSync(join(BROWSER_DIR, '404.html'))) {
+      execFileSync('pnpm', ['exec', 'tsx', 'scripts/post-build.ts'], { cwd: ROOT_DIR, stdio: 'pipe' });
     }
   });
 

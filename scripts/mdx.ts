@@ -118,6 +118,12 @@ export async function renderMdx(source: string, options: MdxOptions): Promise<Md
         node.position?.start,
       );
     }
+    if (
+      (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') &&
+      (node.attributes ?? []).some((attribute) => attribute.type !== 'mdxJsxAttribute' || (attribute.value !== null && attribute.value !== undefined && typeof attribute.value !== 'string'))
+    ) {
+      fail(`<${node.name}> attributes must be plain strings (expressions and spread attributes are not supported).`, node.position?.start);
+    }
     node.children?.forEach(validateMarkdownNode);
   };
 

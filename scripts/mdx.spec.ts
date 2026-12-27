@@ -97,6 +97,8 @@ describe('renderMdx', () => {
       ['empty label', '<TabGroup>\n<Tab label="">\nx\n</Tab>\n</TabGroup>\n', /post\.mdx:2:1 <Tab> requires/],
       ['Tab outside TabGroup', '<Tab label="A">\nx\n</Tab>\n', /post\.mdx:1:1 <Tab> must be placed directly inside <TabGroup>/],
       ['foreign child in TabGroup', '<TabGroup>\nText\n</TabGroup>\n', /post\.mdx:2:1 <TabGroup> may only contain <Tab>/],
+      ['lowercase element with expression attribute', 'Hello\n\n<div onClick={x}>text</div>\n', /post\.mdx:3:1 <div> attributes must be plain strings/],
+      ['lowercase element with spread attribute', '<div {...props}>text</div>\n', /post\.mdx:1:1 <div> attributes must be plain strings/],
       ['unclosed tag', '<TabGroup>\n<Tab label="A">\nx\n', /post\.mdx:/],
       ['brace in text', 'Use { here\n', /post\.mdx:1:/],
     ];
