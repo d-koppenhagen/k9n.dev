@@ -510,7 +510,7 @@ function writeRkeyToFrontmatter(slug: string, rkey: string): void {
 
 /**
  * Resolves the markdown file path for a given blog post slug.
- * Supports folder-based (slug/README.md) and flat (slug.md) structures.
+ * Supports folder-based (slug/README.md, slug/README.mdx) and flat (slug.md, slug.mdx) structures.
  */
 function resolveMarkdownPath(slug: string): string | null {
   // Folder-based: src/content/blog/<slug>/README.md

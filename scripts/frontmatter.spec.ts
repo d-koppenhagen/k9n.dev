@@ -21,6 +21,14 @@ function writeTestFile(filename: string, content: string): string {
 }
 
 describe('deriveSlug', () => {
+  it('should remove .mdx extension from filename', () => {
+    expect(deriveSlug('/path/to/2026-12-post.mdx')).toBe('2026-12-post');
+  });
+
+  it('should use the parent folder name for README.mdx', () => {
+    expect(deriveSlug('/path/to/2026-12-post/README.mdx')).toBe('2026-12-post');
+  });
+
   it('should remove .md extension from filename', () => {
     expect(deriveSlug('/path/to/2025-05-angular20.md')).toBe('2025-05-angular20');
   });

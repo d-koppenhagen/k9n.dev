@@ -10,7 +10,7 @@
  * Unparseable segments render as plain text rather than failing.
  */
 
-import { Marked, type MarkedExtension, type Parser, type Token, type Tokens } from 'marked';
+import { Marked, Parser, type MarkedExtension, type Token, type Tokens } from 'marked';
 import { gfmHeadingId, getHeadingList, resetHeadings } from 'marked-gfm-heading-id';
 import markedShiki from 'marked-shiki';
 import { createHighlighter, type Highlighter } from 'shiki';
@@ -286,25 +286,35 @@ function allocateTabId(parser: Parser, label: string, depth: number): string {
   // A label without slug characters (e.g. "!!!") yields an empty id: allocate a generic one instead.
   return id || (label === 'tab' ? 'tab' : allocateTabId(parser, 'tab', depth));
 }
+export interface MarkdownRenderer {
+  /** Renders a Markdown slice to HTML. Falls back to escaped plain text if parsing fails. */
+  render(body: string): Promise<string>;
+  /** Allocates a unique slug id (shared with heading ids) for a tab label. */
+  allocateId(label: string, depth: number): string;
+  /** h2/h3 headings collected so far, in document order. */
+  headings(): Heading[];
+}
+
 /**
- * Renders a markdown string to HTML with syntax highlighting, heading IDs,
- * external link attributes, and TOC heading extraction.
- *
- * @param markdownBody - The markdown content to render (without frontmatter)
- * @param slug - Optional slug for resolving relative image paths
- * @param imageBasePath - Base path for images (default: "images/blog")
- * @returns The rendered HTML and extracted h2/h3 headings for TOC
+ * Creates the configured Marked pipeline. Heading ids are de-duplicated across
+ * all `render` calls of one renderer when `globalSlugs` is true (used for MDX,
+ * where one document is rendered in several slices). The heading list is reset
+ * once at creation (marked-gfm-heading-id uses global state).
  */
-export async function renderMarkdown(markdownBody: string, slug?: string, imageBasePath = 'images/blog'): Promise<RenderResult> {
+export async function createMarkdownRenderer(options: {
+  slug?: string;
+  imageBasePath?: string;
+  globalSlugs?: boolean;
+}): Promise<MarkdownRenderer> {
+  const { slug, imageBasePath = 'images/blog', globalSlugs = false } = options;
   const highlighter = await getHighlighter();
 
-  // Reset heading list for each render call (marked-gfm-heading-id uses global state)
   resetHeadings();
 
   const marked = new Marked();
 
   marked.use(
-    gfmHeadingId(),
+    gfmHeadingId({ globalSlugs }),
     tabsExtension(),
     markedShiki({
       highlight(code, lang) {
@@ -339,25 +349,44 @@ export async function renderMarkdown(markdownBody: string, slug?: string, imageB
     relativeImageExtension(slug, imageBasePath),
   );
 
-  let html: string;
-  try {
-    html = await marked.parse(markdownBody);
-  } catch {
-    // If parsing fails entirely, render as plain text
-    html = `<p>${escapeHtml(markdownBody)}</p>`;
-  }
+  return {
+    async render(body: string): Promise<string> {
+      try {
+        return await marked.parse(body);
+      } catch {
+        // If parsing fails entirely, render as plain text
+        return `<p>${escapeHtml(body)}</p>`;
+      }
+    },
+    allocateId(label: string, depth: number): string {
+      return allocateTabId(new Parser(marked.defaults), label, depth);
+    },
+    headings(): Heading[] {
+      // Extract h2 and h3 headings from the heading list
+      return getHeadingList()
+        .filter((h) => h.level === 2 || h.level === 3)
+        .map((h) => ({
+          id: h.id,
+          text: h.text,
+          level: h.level as 2 | 3,
+        }));
+    },
+  };
+}
 
-  // Extract h2 and h3 headings from the heading list
-  const allHeadings = getHeadingList();
-  const headings: Heading[] = allHeadings
-    .filter((h) => h.level === 2 || h.level === 3)
-    .map((h) => ({
-      id: h.id,
-      text: h.text,
-      level: h.level as 2 | 3,
-    }));
-
-  return { html, headings };
+/**
+ * Renders a markdown string to HTML with syntax highlighting, heading IDs,
+ * external link attributes, and TOC heading extraction.
+ *
+ * @param markdownBody - The markdown content to render (without frontmatter)
+ * @param slug - Optional slug for resolving relative image paths
+ * @param imageBasePath - Base path for images (default: "images/blog")
+ * @returns The rendered HTML and extracted h2/h3 headings for TOC
+ */
+export async function renderMarkdown(markdownBody: string, slug?: string, imageBasePath = 'images/blog'): Promise<RenderResult> {
+  const renderer = await createMarkdownRenderer({ slug, imageBasePath, globalSlugs: false });
+  const html = await renderer.render(markdownBody);
+  return { html, headings: renderer.headings() };
 }
 
 /**
