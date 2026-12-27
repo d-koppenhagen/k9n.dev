@@ -105,7 +105,7 @@ describe('renderMarkdown', () => {
       const md = '```typescript\nconst x = 1;\n```';
       const result = await renderMarkdown(md);
       expect(result.html).toContain('shiki');
-      expect(result.html).toContain('github-dark-dimmed');
+      expect(result.html).toContain('github-dark-high-contrast');
     });
 
     it('should include the code content in highlighted output', async () => {
