@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
 import { MarkdownContent } from './markdown-content';
+import type { ContentNode } from '../../models/content-node.model';
 
 @Component({
   template: `<app-markdown-content [content]="content" />`,
@@ -127,6 +128,46 @@ describe('MarkdownContent', () => {
       const article = fixture.nativeElement.querySelector('.markdown-content');
       expect(article.querySelector('[role="tablist"]')).toBeNull();
       expect(article.textContent).toContain('Plain');
+    });
+  });
+  describe('nodes input', () => {
+    const nodes: ContentNode[] = [
+      { type: 'html', html: '<p>Before</p>' },
+      {
+        type: 'component',
+        component: 'TabGroup',
+        props: { toc: true },
+        children: [
+          { type: 'component', component: 'Tab', props: { label: 'HTML', id: 'html' }, children: [{ type: 'html', html: '<pre><code>html code</code></pre>' }] },
+          { type: 'component', component: 'Tab', props: { label: 'JS x', id: 'js-x' }, children: [{ type: 'html', html: '<pre><code>js code</code></pre>' }] },
+        ],
+      },
+    ];
+
+    it('should render nodes instead of content', () => {
+      const fixture = TestBed.createComponent(MarkdownContent);
+      fixture.componentRef.setInput('content', '<p>Ignored</p>');
+      fixture.componentRef.setInput('nodes', nodes);
+      fixture.detectChanges();
+      const article = fixture.nativeElement.querySelector('article.markdown-content');
+      expect(article.textContent).toContain('Before');
+      expect(article.textContent).not.toContain('Ignored');
+      expect(article.querySelectorAll('[role="tab"]')).toHaveLength(2);
+    });
+
+    it('should render the same tab DOM as the legacy marker html', () => {
+      const legacy =
+        '<p>Before</p><!--tabs-start:toc-->\n<!--tab:HTML:html-->\n<pre><code>html code</code></pre>\n' +
+        '<!--tab:JS%20x:js-x-->\n<pre><code>js code</code></pre>\n<!--tabs-end-->\n';
+      const fromLegacy = TestBed.createComponent(MarkdownContent);
+      fromLegacy.componentRef.setInput('content', legacy);
+      fromLegacy.detectChanges();
+      const fromNodes = TestBed.createComponent(MarkdownContent);
+      fromNodes.componentRef.setInput('content', '');
+      fromNodes.componentRef.setInput('nodes', nodes);
+      fromNodes.detectChanges();
+      const tabsHtml = (el: HTMLElement) => el.querySelector('app-markdown-tabs')?.innerHTML.replace(/<!--.*?-->/g, '').replace(/ng-tabpanel-[\w]+-\d+/g, 'ng-tabpanel');
+      expect(tabsHtml(fromNodes.nativeElement)).toBe(tabsHtml(fromLegacy.nativeElement));
     });
   });
 });

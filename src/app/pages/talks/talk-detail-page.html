@@ -31,7 +31,7 @@
 
     <div slot="content">
       <div [attr.lang]="contentLang()">
-        <app-markdown-content [content]="talk.content" />
+        <app-markdown-content [content]="talk.content" [nodes]="talk.nodes" />
       </div>
 
       <app-published-at-banner
