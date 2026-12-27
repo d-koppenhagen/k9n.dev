@@ -181,6 +181,50 @@ language: en
 4. Add dev and build configurations in `angular.json`
 5. Update the language switcher component and redirect logic
 
+## MDX and components
+
+Blog posts, talks and projects can be written as `.mdx` in addition to `.md`. Both formats run in parallel permanently. `.md` output is unchanged.
+
+- File naming: `slug.mdx` or `slug/README.mdx`, same frontmatter as `.md`. If `README.md` and `README.mdx` exist in one folder, `README.md` wins (the build logs a warning).
+- Whitelisted Angular components can be used in the body:
+
+  ```mdx
+  <TabGroup toc>
+  <Tab label="Angular">
+
+  Any Markdown, several code blocks, text …
+
+  </Tab>
+  <Tab label="React">
+
+  …
+
+  </Tab>
+  </TabGroup>
+  ```
+
+- Uppercase tag = component (must be whitelisted), lowercase tag = raw HTML. Write Markdown bodies flush-left (no indentation) with blank lines around them.
+- `import { TabGroup, Tab } from '...'` is optional sugar. It is ignored but validated: every imported name must be whitelisted. No other imports and no `export`.
+- MDX is strict. Escape `\{` and `\<` in text, close all tags, do not use autolinks like `<https://...>`, no `{expressions}`. Props are literals only (`label="x"`, `toc`, `toc={true}`, `n={3}`).
+- Errors fail `pnpm run build:content` with `file:line:col message`. A broken post never renders silently wrong.
+- Nested tab groups are not supported in MDX either.
+
+### How it works
+
+`scripts/mdx.ts` turns the document into a node tree: HTML pieces (Markdown rendered by the same pipeline as `.md`) and component nodes (`{ type: 'component', component, props, children }`). The generated entries get `nodes` (only for `.mdx`) and `content`, a flattened HTML fallback (tabs become `<h4>Label</h4>` + html). At runtime `app-markdown-content` renders `nodes` through `ContentRenderer`. Legacy `.md` content (string with tab markers) is converted to the same node shape, so there is one render path.
+
+### How to add a component
+
+1. Create an Angular component with an input per prop, and `children = input.required<ContentNode[]>()` if it takes children.
+2. Register it in `src/app/components/content-renderer/content-registry.ts` (`CONTENT_COMPONENTS`). Only registered names render; unknown names render nothing.
+3. Add an entry in `scripts/mdx-components.ts` (props, required props, allowed children, parent).
+4. Add a spec and document the component here.
+
+### Related tools
+
+- `:::tabs` remains supported in `.md` as the legacy syntax. It is not migrated.
+- dev.to export flattens MDX tabs like `:::tabs` (`#### Label` sections). The atproto sync resolves `.mdx` files.
+
 ## Tabs in Markdown
 
 Any Markdown content (blog, talks, projects) can contain tabs. A tab holds arbitrary block Markdown: text, links, images, lists, several code blocks.
@@ -236,7 +280,7 @@ ng add @angular/cdk
 
 - The height of a tab group follows the active tab. The group is shorter or taller when you switch tabs, content below moves accordingly.
 - All panels are in the prerendered HTML. Without JavaScript only the first tab is shown.
-- Nested tab groups are not supported (a `:::tabs` inside a tab stays plain text).
+- Nested tab groups are not supported (a `:::tabs` inside a tab stays plain text; in MDX a component inside a `Tab` is a build error).
 - There is no scroll-spy in the table of contents, so headings inside inactive tabs cannot leave it with a stuck highlight.
 - Inactive panels are `display: none`. Mermaid diagrams inside tabs are rendered once when the page loads (also in hidden panels) and are not re-rendered when their tab is shown. Not verified in a browser: if a diagram in a non-first tab looks wrong, put it in the first tab or outside the tabs. Images in inactive tabs cannot be opened in the lightbox until their tab is shown.
 - If a `toc` group tab was clicked (URL rewritten by `replaceState`), the Router still holds the old URL. Links to the fragment the Router already holds are treated as an ignored same-URL navigation; `TabFragment` handles that event, so the tab is selected anyway.

@@ -122,3 +122,22 @@ export const WithGenericTabs: Story = {
 `,
   },
 };
+
+/** MDX content: a node tree with a `TabGroup` (toc) and two `Tab` nodes. */
+export const WithComponentNodes: Story = {
+  args: {
+    content: '',
+    nodes: [
+      { type: 'html', html: '<h2 id="nodes">Component nodes</h2><p>Rendered from a node tree.</p>' },
+      {
+        type: 'component',
+        component: 'TabGroup',
+        props: { toc: true },
+        children: [
+          { type: 'component', component: 'Tab', props: { label: 'Angular', id: 'angular' }, children: [{ type: 'html', html: '<p>Angular tab</p>' }] },
+          { type: 'component', component: 'Tab', props: { label: 'React', id: 'react' }, children: [{ type: 'html', html: '<p>React tab</p>' }] },
+        ],
+      },
+    ],
+  },
+};

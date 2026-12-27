@@ -40,7 +40,7 @@
     </div>
 
     <div slot="content" [attr.lang]="contentLang()">
-      <app-markdown-content [content]="project.content" />
+      <app-markdown-content [content]="project.content" [nodes]="project.nodes" />
 
       <app-published-at-banner
         [publishedAt]="project.publishedAt"

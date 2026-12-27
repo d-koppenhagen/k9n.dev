@@ -59,7 +59,7 @@
         }
       }
 
-      <app-markdown-content [content]="post.content" />
+      <app-markdown-content [content]="post.content" [nodes]="post.nodes" />
 
       <app-published-at-banner [publishedAt]="post.publishedAt" [linked]="post.linked" />
     </div>

@@ -1,27 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { ContentNode } from '../../models/content-node.model';
 import { MermaidRender } from '../../directives/mermaid-render/mermaid-render';
+import { ContentRenderer } from '../content-renderer/content-renderer';
 import { ImageLightbox } from '../image-lightbox/image-lightbox';
-import { MarkdownTabs } from '../markdown-tabs/markdown-tabs';
+import { segmentsToNodes } from './segments-to-nodes';
 import { splitTabSegments } from './split-tab-segments';
-
 @Component({
   selector: 'app-markdown-content',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './markdown-content.html',
   styleUrl: './markdown-content.css',
-  imports: [MermaidRender, ImageLightbox, MarkdownTabs],
+  imports: [MermaidRender, ImageLightbox, ContentRenderer],
 })
 export class MarkdownContent {
-  private readonly sanitizer = inject(DomSanitizer);
-
+  /** Rendered HTML (legacy `.md` content, or the flattened fallback of `.mdx`). Ignored when `nodes` is set. */
   readonly content = input.required<string>();
-
-  protected readonly segments = computed(() =>
-    splitTabSegments(this.content()).map((segment) =>
-      segment.type === 'html'
-        ? { ...segment, trustedHtml: this.sanitizer.bypassSecurityTrustHtml(segment.html) }
-        : segment,
-    ),
-  );
+  /** Node tree of `.mdx` content. */
+  readonly nodes = input<ContentNode[]>();
+  protected readonly renderedNodes = computed(() => this.nodes() ?? segmentsToNodes(splitTabSegments(this.content())));
 }
