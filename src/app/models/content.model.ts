@@ -1,3 +1,5 @@
+import type { ContentNode } from './content-node.model';
+
 export interface Author {
   name: string;
   mail: string;
@@ -48,6 +50,7 @@ export interface BlogPost {
   linked?: LinkedPlatform[];
   atprotoRkey?: string; // AT Protocol document record key for standard.site verification
   content: string; // Pre-rendered HTML
+  nodes?: ContentNode[]; // Only for .mdx content: node tree for the runtime renderer
   headings: Heading[]; // For TOC generation
 }
 
@@ -66,6 +69,7 @@ export interface Talk {
   publishedAt?: PublishedAt;
   linked?: LinkedPlatform[];
   content: string; // Pre-rendered HTML
+  nodes?: ContentNode[]; // Only for .mdx content: node tree for the runtime renderer
 }
 
 export interface Project {
@@ -81,6 +85,7 @@ export interface Project {
   publishedAt?: PublishedAt;
   linked?: LinkedPlatform[];
   content: string; // Pre-rendered HTML
+  nodes?: ContentNode[]; // Only for .mdx content: node tree for the runtime renderer
 }
 
 export interface PaginatedResult<T> {

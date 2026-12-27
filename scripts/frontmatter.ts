@@ -21,17 +21,17 @@ const DEFAULT_AUTHOR: Author = {
 
 /**
  * Derives a slug from a file path.
- * - Folder-based (README.md): uses parent directory name as slug.
+ * - Folder-based (README.md / README.mdx): uses parent directory name as slug.
  *   E.g. "src/content/blog/2025-11-aria-live/README.md" → "2025-11-aria-live"
- * - Flat (.md file): removes the .md extension.
+ * - Flat (.md / .mdx file): removes the extension.
  *   E.g. "2025-05-angular20.md" → "2025-05-angular20"
  */
 export function deriveSlug(filePath: string): string {
   const filename = basename(filePath);
-  if (filename === 'README.md') {
+  if (filename === 'README.md' || filename === 'README.mdx') {
     return basename(dirname(filePath));
   }
-  return basename(filePath, '.md');
+  return basename(filePath, filename.endsWith('.mdx') ? '.mdx' : '.md');
 }
 
 /**

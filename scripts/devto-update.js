@@ -68,12 +68,52 @@ function flattenTabs(markdown) {
 }
 
 /**
+ * Flattens MDX tab components for dev.to, which does not know them: `<TabGroup>` and
+ * `</TabGroup>` lines and `import` lines are dropped, every `<Tab label="X">` becomes a
+ * `#### X` section and `</Tab>` is dropped. Lines inside fenced code blocks are left alone.
+ * Self-contained on purpose: the workflow copies only this file.
+ * @param {string} markdown
+ * @returns {string}
+ */
+function flattenMdxTabs(markdown) {
+  const out = [];
+  let fence = null;
+  for (const line of markdown.split('\n')) {
+    if (fence) {
+      const close = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(line);
+      if (close && close[1][0] === fence[0] && close[1].length >= fence.length) fence = null;
+      out.push(line);
+      continue;
+    }
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fenceMatch && !(fenceMatch[1][0] === '`' && fenceMatch[2].includes('`'))) {
+      fence = fenceMatch[1];
+      out.push(line);
+      continue;
+    }
+    const tab = /^[ \t]*<Tab\s+label=(?:"([^"]*)"|'([^']*)'|\{"([^"]*)"\})\s*>[ \t]*$/.exec(line);
+    if (tab) {
+      out.push(`#### ${(tab[1] ?? tab[2] ?? tab[3]).trim() || 'Tab'}`, '');
+    } else if (
+      /^[ \t]*<\/?TabGroup(?:\s[^>]*)?>[ \t]*$/.test(line) ||
+      /^[ \t]*<\/Tab>[ \t]*$/.test(line) ||
+      /^import\s.+$/.test(line)
+    ) {
+      continue;
+    } else {
+      out.push(line);
+    }
+  }
+  return out.join('\n');
+}
+/**
  * This function hook is executed before posting the data to dev.to for each article
  * @param {Object<any>} articleData The JSON representation of the articles meta data + '.content' for the markdown content
  */
 const preUpdateAll = (articleData) => {
   const newData = { ...articleData };
-  newData.content = flattenTabs(articleData.content)
+  const source = articleData.content;
+  newData.content = flattenTabs(/<TabGroup[\s>]/.test(source) ? flattenMdxTabs(source) : source)
     .replace(/\]\(\//g, `](${BASE_URL}/`) // replace src URLs in MD images
     .replace(/src="\//g, `src="${BASE_URL}/`); // replace <img> tag src URL
   return newData;
@@ -211,4 +251,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { flattenTabs };
+module.exports = { flattenTabs, flattenMdxTabs };

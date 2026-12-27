@@ -1,8 +1,9 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 
-const { flattenTabs } = createRequire(import.meta.url)('./devto-update.js') as {
+const { flattenTabs, flattenMdxTabs } = createRequire(import.meta.url)('./devto-update.js') as {
   flattenTabs: (markdown: string) => string;
+  flattenMdxTabs: (markdown: string) => string;
 };
 
 describe('flattenTabs (dev.to export)', () => {
@@ -42,5 +43,22 @@ describe('flattenTabs (dev.to export)', () => {
   it('should return markdown without tabs unchanged', () => {
     const md = '# Title\n\n```js\nlet a;\n```\n';
     expect(flattenTabs(md)).toBe(md);
+  });
+});
+
+describe('flattenMdxTabs (dev.to export)', () => {
+  it('should turn Tab components into labelled sections and drop the wrappers and imports', () => {
+    const md = "import { TabGroup, Tab } from '@x'\n\n<TabGroup toc>\n<Tab label=\"Angular\">\nText\n\n```ts\nlet a;\n```\n</Tab>\n<Tab label='React'>\nOther\n</Tab>\n</TabGroup>\nAfter";
+    const out = flattenMdxTabs(md);
+    expect(out).toContain('#### Angular\n\nText');
+    expect(out).toContain('#### React\n\nOther');
+    expect(out).toContain('```ts\nlet a;\n```');
+    expect(out).toContain('After');
+    expect(out).not.toMatch(/<\/?Tab|import/);
+  });
+
+  it('should leave tab-like lines inside code fences alone', () => {
+    const md = '```html\n<Tab label="Fake">\n</Tab>\n```';
+    expect(flattenMdxTabs(md)).toBe(md);
   });
 });

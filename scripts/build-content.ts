@@ -7,7 +7,7 @@
  * Run via: npx tsx scripts/build-content.ts
  */
 
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 import {
@@ -17,8 +17,10 @@ import {
   parseProject,
   parseTalk,
 } from './frontmatter';
-import { disposeHighlighter, renderMarkdown } from './markdown';
+import { disposeHighlighter, renderMarkdown, type Heading } from './markdown';
+import { renderMdx } from './mdx';
 
+import type { ContentNode } from '../src/app/models/content-node.model';
 import type { BlogPost, Project, Talk } from '../src/app/models/content.model';
 
 const ROOT_DIR = resolve(import.meta.dirname, '..');
@@ -28,8 +30,8 @@ const OUTPUT_DIR = join(ROOT_DIR, 'src', 'app', 'content');
 /**
  * Scans a directory for markdown content files.
  * Supports two structures:
- * - Flat: dir/post-slug.md
- * - Folder-based: dir/post-slug/README.md
+ * - Flat: dir/post-slug.md or dir/post-slug.mdx
+ * - Folder-based: dir/post-slug/README.md or README.mdx (README.md wins if both exist)
  * Returns full paths to the markdown files.
  */
 function scanMarkdownFiles(dir: string): string[] {
@@ -41,19 +43,47 @@ function scanMarkdownFiles(dir: string): string[] {
   const results: string[] = [];
 
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.isFile() && entry.name.endsWith('.md')) {
-      // Flat structure: dir/post-slug.md
+    if (entry.isFile() && (entry.name.endsWith('.md') || entry.name.endsWith('.mdx'))) {
+      // Flat structure: dir/post-slug.md(x)
       results.push(join(dir, entry.name));
     } else if (entry.isDirectory()) {
-      // Folder-based structure: dir/post-slug/README.md
+      // Folder-based structure: dir/post-slug/README.md(x)
       const readmePath = join(dir, entry.name, 'README.md');
+      const readmeMdxPath = join(dir, entry.name, 'README.mdx');
       if (existsSync(readmePath)) {
+        if (existsSync(readmeMdxPath)) {
+          console.warn(`[build-content] Both README.md and README.mdx in ${join(dir, entry.name)} — using README.md.`);
+        }
         results.push(readmePath);
+      } else if (existsSync(readmeMdxPath)) {
+        results.push(readmeMdxPath);
       }
     }
   }
 
   return results;
+}
+
+/**
+ * Renders a content body: `.mdx` files via the MDX node tree renderer, everything
+ * else via the Markdown renderer (no `nodes`, so `.md` output stays unchanged).
+ * An `MdxError` is not caught on purpose: the build must fail loudly.
+ */
+async function renderContent(
+  filePath: string,
+  body: string,
+  slug: string,
+  imageBasePath?: string,
+): Promise<{ html: string; headings: Heading[]; nodes?: ContentNode[] }> {
+  if (!filePath.endsWith('.mdx')) {
+    const { html, headings } = await renderMarkdown(body, slug, imageBasePath);
+    return { html, headings };
+  }
+  const raw = readFileSync(filePath, 'utf-8');
+  const bodyStart = raw.endsWith(body) ? raw.length - body.length : 0;
+  const lineOffset = raw.slice(0, bodyStart).split('\n').length - 1;
+  const { content, nodes, headings } = await renderMdx(body, { slug, imageBasePath, file: filePath, lineOffset });
+  return { html: content, headings, nodes };
 }
 
 /**
@@ -76,9 +106,10 @@ async function processBlogPosts(): Promise<BlogPost[]> {
     if (isDuplicateSlug(tracker, post.slug, filePath)) continue;
 
     // Render markdown content (pass slug for relative image path resolution)
-    const { html, headings } = await renderMarkdown(post.content, post.slug);
+    const { html, headings, nodes } = await renderContent(filePath, post.content, post.slug);
     post.content = html;
     post.headings = headings;
+    if (nodes) post.nodes = nodes;
 
     posts.push(post);
   }
@@ -109,8 +140,9 @@ async function processTalks(): Promise<Talk[]> {
     if (isDuplicateSlug(tracker, talk.slug, filePath)) continue;
 
     // Render markdown content (pass slug for relative image path resolution)
-    const { html } = await renderMarkdown(talk.content, talk.slug, 'images/talks');
+    const { html, nodes } = await renderContent(filePath, talk.content, talk.slug, 'images/talks');
     talk.content = html;
+    if (nodes) talk.nodes = nodes;
 
     talks.push(talk);
   }
@@ -141,8 +173,9 @@ async function processProjects(): Promise<Project[]> {
     if (isDuplicateSlug(tracker, project.slug, filePath)) continue;
 
     // Render markdown content (pass slug for relative image path resolution)
-    const { html } = await renderMarkdown(project.content, project.slug, 'images/projects');
+    const { html, nodes } = await renderContent(filePath, project.content, project.slug, 'images/projects');
     project.content = html;
+    if (nodes) project.nodes = nodes;
 
     projects.push(project);
   }
