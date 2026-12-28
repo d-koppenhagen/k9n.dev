@@ -222,6 +222,27 @@ Blog posts, talks and projects can be written as `.mdx` in addition to `.md`. Bo
 
 Child-only components like `Tab` are not registry entries. They exist only in `scripts/mdx-components.ts`, and their parent's adapter (here `ContentTabGroup` for `TabGroup`) renders them. `content-registry.spec.ts` checks that every other build-time entry has a runtime entry.
 
+### Demo components
+
+Interactive demos for posts live in `src/app/demos/`, one directory per demo (`<name>/<name>.ts|html|css|spec.ts`). They have no Slidev or Vue dependencies, use the design tokens and signals. Demos are English only: texts are written directly in English (no `i18n`, no `$localize`, no xlf entries) and every demo sets `host: { lang: 'en' }`. All are registered in both registries and usable at the top level of MDX:
+
+| Component | Props | Children |
+| --- | --- | --- |
+| `<ColorSchemeDemo />` | none | none |
+| `<ContrastColorDemo />` | none | none |
+| `<ColorMixDemo />` | none | none |
+| `<FocusRingDemo />` | none | none |
+| `<StarRatingDemo />` | none | none |
+| `<PreferenceProbe />` | none | none |
+| `<ReducedMotionDemo />` | none | none |
+| `<ContrastPreferenceDemo />` | none | none |
+| `<ForcedColorsDemo />` | none | none |
+| `<TextReflowDemo />` | none | none |
+| `<TextScaleDemo />` | none | none |
+| `<FutureFeature title="…" status="experimental\|progress\|baseline" badge="…" href="…" linkLabel="…">` | `title` (required), `status` (default `experimental`), `badge`, `href`, `linkLabel` | Markdown |
+
+`ContentRenderer` only passes `children` to components that declare a `children` input.
+
 ### Related tools
 
 - `:::tabs` remains supported in `.md` as the legacy syntax. It is not migrated.
