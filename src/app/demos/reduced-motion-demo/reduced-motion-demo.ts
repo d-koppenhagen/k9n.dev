@@ -3,18 +3,25 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Announcer } from '../../services/announcer/announcer';
 import { DemoCode } from '../demo-code/demo-code';
-import { highlightCss } from '../demo-code/highlight-css';
 import { mediaQuerySignal } from '../media-query/media-query';
-const CODE = `.box {
-  /* default: no movement */
-  animation: none;
+const CODE = `@keyframes slide {
+  from { inset-inline-start: 0; }
+  to   { inset-inline-start: calc(100% - 3.5rem); }
 }
-@media (prefers-reduced-motion: no-preference) {
+@keyframes pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.3; }
+}
+.box {
+  animation: slide 3s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
   .box {
-    animation: slide 3s ease-in-out infinite alternate;
+    /* no travelling: the box stays in place and only pulses gently */
+    animation: pulse 2s ease-in-out infinite alternate;
   }
 }`;
-const REDUCED_STATUS = 'Reduction active: the second lane does not move, it only fades softly in and out.';
+const REDUCED_STATUS = 'Reduction active: the second lane no longer travels, it stays in place and only pulses gently. Reduced motion does not have to mean no motion at all.';
 const FULL_STATUS = 'No reduction: both lanes glide.';
 
 /** Two lanes: one ignores prefers-reduced-motion, one respects it. Starts paused (WCAG 2.2.2). */
@@ -34,7 +41,7 @@ export class ReducedMotionDemo {
   protected readonly reduced = toSignal(this.reducedControl.valueChanges, { initialValue: false });
   protected readonly playing = signal(false);
   protected readonly statusText = computed(() => (this.reduced() ? REDUCED_STATUS : FULL_STATUS));
-  protected readonly codeTokens = highlightCss(CODE);
+  protected readonly code = CODE;
   protected readonly toggleLabel = computed(() =>
     this.playing()
       ? 'Pause animation'

@@ -7,18 +7,20 @@ const meta: Meta<DemoCode> = {
   tags: ['autodocs'],
 };
 export default meta;
-
 type Story = StoryObj<DemoCode>;
 
 export const Default: Story = {
   args: {
-    tokens: [
-      { text: 'color', kind: 'prop' },
-      { text: ': ', kind: 'plain' },
-      { text: 'contrast-color', kind: 'fn' },
-      { text: '(', kind: 'plain' },
-      { text: '#ffd800', kind: 'num' },
-      { text: ');', kind: 'plain' },
-    ],
+    code: 'background: #ffd800;\ncolor: contrast-color(#ffd800);',
+  },
+};
+
+export const Long: Story = {
+  args: {
+    code: `@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none; /* a very long comment that makes this line overflow the container and scroll horizontally */
+  }
+}`,
   },
 };

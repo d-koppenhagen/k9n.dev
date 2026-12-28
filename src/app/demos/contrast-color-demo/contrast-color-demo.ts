@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Announcer } from '../../services/announcer/announcer';
 import { DemoCode } from '../demo-code/demo-code';
-import { highlightCss } from '../demo-code/highlight-css';
 import { contrastRatio, formatRatio, pickBW } from './contrast-utils';
 
 interface Preset {
@@ -18,7 +17,7 @@ interface Card {
   fgName: string;
   ratio: string;
   passesAa: boolean;
-  code: ReturnType<typeof highlightCss>;
+  code: string;
 }
 
 const AA_NORMAL_TEXT = 4.5;
@@ -62,7 +61,7 @@ export class ContrastColorDemo {
         fgName: 'white (fixed)',
         ratio: formatRatio(fixedRatio),
         passesAa: fixedRatio >= AA_NORMAL_TEXT,
-        code: highlightCss(`background: ${hex};\ncolor: white;`),
+        code: `background: ${hex};\ncolor: white;`,
       },
       {
         id: 'auto',
@@ -71,7 +70,7 @@ export class ContrastColorDemo {
         fgName: autoHex === '#ffffff' ? 'white' : 'black',
         ratio: formatRatio(autoRatio),
         passesAa: autoRatio >= AA_NORMAL_TEXT,
-        code: highlightCss(`background: ${hex};\ncolor: contrast-color(${hex});`),
+        code: `background: ${hex};\ncolor: contrast-color(${hex});`,
       },
     ];
   });
