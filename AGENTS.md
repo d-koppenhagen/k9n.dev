@@ -106,3 +106,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - The URL structure uses locale prefixes: `/de/…` for German, `/en/…` for English.
 - When new `i18n` markers are added, run `ng extract-i18n` to regenerate the source message file. Then update `src/locale/messages.en.xlf` with the corresponding English translations.
 - `ng serve` supports only one locale at a time. Use `--configuration=development-en` for the English locale during development.
+
+## Demo Components (`src/app/demos/`)
+
+- Demo components are English only. Write their texts directly in English: no `i18n` markers, no `$localize`, no entries in `src/locale/*.xlf`. Set `host: { lang: 'en' }` on every demo component (and shared helpers such as `DemoCode`), so the demo is announced as English on the German pages too.
+- Status text that changes only visually after a user action (e.g. a simulation switch) is announced once via the `Announcer` service (`src/app/services/announcer/announcer.ts`; native `ariaNotify()` with `LiveAnnouncer` fallback). Call it from the user event (`(change)`, click), never from an `effect` or for initial state, and pass `element: host` so the voice uses `lang="en"`. Announce only on real changes (e.g. when a pass/fail result flips), never continuously while dragging. Do not add `aria-live`/`role="status"` or `aria-pressed`/`aria-controls` on top of it; silence implicit live regions (`<output aria-live="off">`) when a slider already exposes `aria-valuetext`. Link switches to their hint text with `aria-describedby`.
+- Every demo component under `src/app/demos/` MUST have a Storybook story (`<name>.stories.ts` in the same directory, following the existing `*.stories.ts` files, e.g. `src/app/components/theme-switcher/theme-switcher.stories.ts`).
+- Every demo component usable in MDX posts MUST be registered in `scripts/mdx-components.ts` (build-time props schema) AND in `CONTENT_COMPONENTS` in `src/app/components/content-renderer/content-registry.ts` (runtime). See CONTRIBUTING.md (MDX components) for the steps.
