@@ -133,7 +133,7 @@
 .cm-pill [aria-hidden="true"] {
   margin-inline-end: 0.25em;
 }
-/* Forced colours: the swatches are colour samples, so keep their real colour. */
+/* Forced colors: the swatches are color samples, so keep their real color. */
 @media (forced-colors: active) {
   .cm-swatch {
     forced-color-adjust: none;

@@ -1,11 +1,11 @@
 <div class="cm-demo">
   <div class="cm-controls">
     <label class="cm-picker">
-      <span>Brand colour</span>
+      <span>Brand color</span>
       <input type="color" class="cm-color" [formControl]="brandControl" />
       <code>{{ brand() }}</code>
     </label>
-    <div class="cm-presets" role="group" aria-label="Example colours">
+    <div class="cm-presets" role="group" aria-label="Example colors">
       @for (p of presets; track p.value) {
         <button type="button" class="cm-swatch" [style.background-color]="p.value" [attr.aria-label]="p.name" [attr.aria-pressed]="brand() === p.value" (click)="selectPreset(p.value)"></button>
       }

@@ -13,8 +13,8 @@ const CODE = `@media (forced-colors: active) {
     forced-color-adjust: none; /* keep real colors, use sparingly */
   }
 }`;
-const FORCED_STATUS = 'Forced colours: "Background only" loses its edge, "With border" stays recognisable.';
-const NORMAL_STATUS = 'Normal colours: both buttons are recognisable.';
+const FORCED_STATUS = 'Forced colors: "Background only" loses its edge, "With border" stays recognisable.';
+const NORMAL_STATUS = 'Normal colors: both buttons are recognisable.';
 
 /** Approximation of Windows High Contrast: system colors replace author colors and backgrounds vanish. */
 @Component({

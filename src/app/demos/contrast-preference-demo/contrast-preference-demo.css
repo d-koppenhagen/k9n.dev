@@ -80,7 +80,7 @@
   }
 }
 
-/* Forced colours: the track and the thumb are backgrounds, so draw them with system colours. */
+/* Forced colors: the track and the thumb are backgrounds, so draw them with system colors. */
 @media (forced-colors: active) {
   .cp-switch-input {
     forced-color-adjust: none;

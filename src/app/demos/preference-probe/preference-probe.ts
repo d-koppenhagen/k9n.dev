@@ -17,7 +17,7 @@ export class PreferenceProbe {
     },
     {
       query: '(prefers-color-scheme: dark)',
-      label: 'Dark colour scheme',
+      label: 'Dark color scheme',
       active: mediaQuerySignal('(prefers-color-scheme: dark)'),
     },
     {
@@ -27,7 +27,7 @@ export class PreferenceProbe {
     },
     {
       query: '(forced-colors: active)',
-      label: 'Forced colours',
+      label: 'Forced colors',
       active: mediaQuerySignal('(forced-colors: active)'),
     },
   ];
