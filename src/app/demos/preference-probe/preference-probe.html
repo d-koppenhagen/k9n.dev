@@ -1,0 +1,17 @@
+<dl class="pp-list">
+  @for (row of rows; track row.query) {
+    <div class="pp-row">
+      <dt class="pp-name">
+        {{ row.label }}
+        <code class="pp-query">{{ row.query }}</code>
+      </dt>
+      <dd class="pp-value" [class.pp-value--on]="row.active()">
+        @if (row.active()) {
+          <span class="pp-icon" aria-hidden="true">●</span><span>active</span>
+        } @else {
+          <span class="pp-icon" aria-hidden="true">○</span><span>not active</span>
+        }
+      </dd>
+    </div>
+  }
+</dl>

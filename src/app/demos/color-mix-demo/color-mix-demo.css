@@ -1,0 +1,142 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.cm-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.cm-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  font-size: var(--font-size-xs);
+}
+
+.cm-picker,
+.cm-slider {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.cm-color {
+  width: 3rem;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.cm-color:focus-visible,
+.cm-swatch:focus-visible,
+.cm-slider input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.cm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.cm-swatch {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--color-text-primary);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--color-surface-elevated);
+  cursor: pointer;
+}
+
+.cm-swatch[aria-pressed='true'] {
+  outline: 3px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+.cm-grid {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.cm-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cm-col-head {
+  font-weight: 700;
+}
+
+.cm-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.cm-ratio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: 0;
+}
+
+.cm-muted {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.cm-pill {
+  padding: 0 var(--space-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.cm-pill--ok {
+  color: var(--color-status-active);
+  border-color: var(--color-status-active);
+}
+
+/* Failure is also conveyed by the text and a dashed border, not by color alone. */
+.cm-pill--fail {
+  border-style: dashed;
+  border-color: var(--color-text-primary);
+}
+
+@media (min-width: 36rem) {
+  .cm-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.cm-pill [aria-hidden="true"] {
+  margin-inline-end: 0.25em;
+}
+/* Forced colours: the swatches are colour samples, so keep their real colour. */
+@media (forced-colors: active) {
+  .cm-swatch {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+}

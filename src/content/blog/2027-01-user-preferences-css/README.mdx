@@ -1,0 +1,333 @@
+---
+title: "Respecting User Preferences with Modern CSS: Motion, Dark Mode, Contrast, Text Size and Forced Colors"
+description: "Users tell your site how they want to see it: less motion, dark mode, more contrast, bigger text. Learn how to respect these preferences with modern CSS such as prefers-reduced-motion, light-dark(), contrast-color(), color-mix(), prefers-contrast, forced-colors and the text-scale meta tag, with eleven small interactive demos and a testing checklist."
+published: true
+author:
+  name: 'Danny Koppenhagen'
+  mail: mail@k9n.dev
+created: 2027-01-15
+keywords:
+  - accessibility (a11y)
+  - Barrierefreiheit
+  - CSS
+  - user preferences
+  - prefers-reduced-motion
+  - prefers-color-scheme
+  - light-dark
+  - prefers-contrast
+  - forced-colors
+  - contrast-color
+  - text-scale
+  - dark mode
+language: en
+---
+People do not look at your website the same way you do. Some have set their phone to a larger system font. Some get dizzy from parallax effects. Some use dark mode all day, and some switch on a high contrast theme because thin grey text is simply unreadable for them. All of these people have already told their device what they need. The question is whether your CSS listens.
+
+Modern CSS makes listening easy. This post goes through the visual side of accessibility step by step: motion, light and dark themes, readable colours, contrast beyond text, the difference between a wish and a command, and text size. Every topic has a small interactive demo right where you need it, so you can try each feature while you read.
+
+## How CSS hears your users
+
+Operating systems and browsers have settings for motion, colour scheme, contrast and more. CSS can read many of them through **media queries**. They all work the same way: the user states a preference, the browser exposes it, and your stylesheet decides how to respond.
+
+| Media query | What the user asked for | Section |
+| --- | --- | --- |
+| `prefers-reduced-motion` | Less motion on screen | [Motion](#motion-prefers-reduced-motion) |
+| `prefers-color-scheme` | A light or a dark interface | [Light and dark](#light-and-dark-color-scheme-and-light-dark) |
+| `prefers-contrast` | More (or less) contrast | [A wish and a command](#a-wish-and-a-command-prefers-contrast-and-forced-colors) |
+| `forced-colors` | The system replaces your colours | [A wish and a command](#a-wish-and-a-command-prefers-contrast-and-forced-colors) |
+
+A preference is a **wish**, not an order. Treat it as progressive enhancement: build a good default, then adapt when the user asks for something else. The demo below reads the real settings of your device and updates live. Change one of them in your system settings, and the matching row changes with it.
+
+<PreferenceProbe />
+
+If every row says "not active", you are on default settings. [Testing your preferences](#testing-your-preferences) shows how to switch them on without touching your system.
+
+## Motion: `prefers-reduced-motion`
+
+Some users get dizzy or sick from large, fast or parallax motion. The operating system lets them ask for less. The cleanest approach is to **play the animation only when the user has no preference**. You do not need a war of `!important` overrides, because without a preference the motion is simply never added.
+
+```css
+.hero-image {
+  /* default: no motion */
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-image {
+    animation: float 6s ease-in-out infinite;
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-1rem);
+  }
+}
+```
+
+In the demo, both lanes use the same animation. The first lane ignores the preference and always glides. The second lane respects it. Switch on the simulation to see the difference without changing your system settings. The animation starts paused, so you decide when to look at it.
+
+<ReducedMotionDemo />
+
+"Reduced" does not mean "none". Fades, colour changes and opacity changes are usually fine, and the second lane shows exactly that. What has to go is large, fast or parallax motion. Two WCAG criteria apply here:
+
+- [2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) (level A): if an animation starts automatically and runs for more than five seconds, users need a way to pause it.
+- [2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) (level AAA): motion triggered by an interaction can be switched off.
+
+## Light and dark: `color-scheme` and `light-dark()`
+
+The modern way to support both themes uses `light-dark()`. It returns the first colour in a light scheme and the second one in a dark scheme, and it needs no media query. It only works when the element knows which schemes are allowed, so set `color-scheme: light dark` on the element or on `:root`.
+
+```css
+:root {
+  color-scheme: light dark;
+}
+.panel {
+  background: light-dark(#ffffff, #1b1f27);
+  color: light-dark(#1b1f27, #ffffff);
+}
+```
+
+`color-scheme` does more than enable `light-dark()`. It also switches the browser's built-in controls and scrollbars. In the demo, choose Light, Dark or System. System follows the operating system, not the theme switch of this website.
+
+<ColorSchemeDemo />
+
+The classic way uses the `prefers-color-scheme` media query. The result is the same, but you write more code and every colour pair appears twice:
+
+```css
+.panel {
+  background: #ffffff;
+  color: #1b1f27;
+}
+@media (prefers-color-scheme: dark) {
+  .panel {
+    background: #1b1f27;
+    color: #ffffff;
+  }
+}
+```
+
+Because `light-dark()` covers the colours, the media query stays free for the things it still does best, such as shadows, images and icons. `light-dark()` has been Baseline since May 2024 (taken from my talk notes, so check [Can I use](https://caniuse.com/mdn-css_types_color_light-dark) for the current status).
+
+## Readable colours in every theme
+
+Two themes mean two sets of colours, and both need enough contrast. WCAG level AA asks for a contrast ratio of at least **4.5:1** for normal text and **3:1** for large text ([1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Level AAA raises this to **7:1** and **4.5:1** ([1.4.6 Contrast (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)). Two more CSS functions help you reach these values without computing colours by hand.
+
+### Let the browser pick the text colour: `contrast-color()`
+
+`contrast-color()` takes a colour and returns black or white, whichever has the better contrast against it. In the demo, pick a colour or a preset. The left card uses fixed white text. The right card lets `contrast-color()` choose. With the yellow preset, white text fails, and the browser switches to black automatically.
+
+<ContrastColorDemo />
+
+<FutureFeature title="contrast-color()" status="baseline" badge="Baseline 04/2026" href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/contrast-color" linkLabel="MDN">
+Newly available since April 2026 in all major engines (Chrome 147, Firefox 146, Safari 26) and works together with `light-dark()` and `color-mix()`. Be careful with mid-tone backgrounds such as `#2277d3`: the contrast is only slightly above 4.5:1 and still looks weak with small text. Prefer light or dark backgrounds.
+</FutureFeature>
+
+A few details are worth knowing:
+
+- **Black and white are always safe.** With the WCAG 2 formula, black or white reaches at least about 4.58:1 against any colour, so `contrast-color()` usually guarantees AA for normal text.
+- **The limit:** the function only returns black or white, never a brand colour.
+- **WCAG 2 is not perceptual.** Mid-tones can be misjudged by the formula. The Advanced Perceptual Contrast Algorithm (APCA) tries to fix that, but it is not part of WCAG 2.2.
+
+### One brand colour for both themes: `color-mix()`
+
+Maintaining two hand-picked colour sets is tedious. `color-mix()` derives one colour from another, for example a dark variant of your brand colour. Combine it with `light-dark()` and `contrast-color()`, and the text stays readable in both schemes without a media query. A fixed text colour would fail in one of the two schemes. `color-mix()` has been Baseline since 2023 (also from my talk notes, so check the MDN compatibility table).
+
+```css
+:root {
+  color-scheme: light dark;
+}
+.badge {
+  /* derive the dark variant from the light brand colour */
+  --bg-dark: color-mix(in oklab, #ffd800 60%, black);
+  background: light-dark(#ffd800, var(--bg-dark));
+  color: contrast-color(light-dark(#ffd800, var(--bg-dark)));
+}
+```
+
+In the demo, choose a brand colour and change how much black is mixed into the dark variant. The two cards show the result for the light and the dark scheme, with the measured contrast.
+
+<ColorMixDemo />
+
+These functions do not replace contrast testing. Check hover states, disabled states and UI components as well, which is the next topic.
+
+## Contrast beyond text (1.4.11)
+
+**[WCAG 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) (level AA)** requires at least **3:1** against the surroundings for UI components, their states and graphics that carry meaning. Two common cases fail more often than you might expect.
+
+### Focus indicators
+
+Never remove the focus ring, and make sure your own ring reaches 3:1. A thin, light grey 1 px outline fails. Browser default focus styles usually reach 3:1, but custom styles below 3:1 can fail, even if they look better than the default. A dark outline plus a light halo works on light and dark backgrounds alike:
+
+```css
+:focus-visible {
+  outline: 3px solid #1f2937;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #fff; /* no blur */
+}
+```
+
+In the demo, press Tab to move through the three buttons, or switch on "Show all focus rings" if you use a mouse. Each ring shows its measured contrast.
+
+<FocusRingDemo />
+
+### Meaning only through graphics
+
+A star rating in pale yellow on white has a contrast of about 1.3:1. Nobody with low vision can tell the filled stars from the empty ones. Move the slider in the demo to compare both versions.
+
+<StarRatingDemo />
+
+| Rating colours | Contrast | Result |
+| --- | --- | --- |
+| Pale yellow `#FDE68A` filled, light grey `#E5E7EB` empty | about 1.3:1 | Fails |
+| Dark amber `#B45309` filled, grey `#6B7280` empty, text "3 of 5 stars" | 3:1 or more | Passes |
+
+Keep these rules in mind:
+
+- Use a darker colour **or** an outline.
+- If the information is **also available as text**, 1.4.11 does not apply.
+- For an icon button without text, the **symbol** itself needs 3:1.
+- Changing a state only through colour, for example a focus change below 3:1, also violates [1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html). Change thickness or shape as well.
+
+A plain border that only groups content and has no function is not a WCAG failure. Check your results with a contrast checker, and look at them in dark mode with your own eyes. For more examples, read [When I get that low contrast feeling, I need non-textual healing](https://a11y-tools.com/blog/2023/04/when-i-get-that-low-contrast-feeling-i-need-non-textual-healing/) (a11y-tools.com, 2023).
+
+## A wish and a command: `prefers-contrast` and `forced-colors`
+
+These two are often mixed up, but they differ in one important point.
+
+- `prefers-contrast` is a **wish**. The user asks for more (or less) contrast, and your styles still apply. You decide how to respond.
+- `forced-colors` is a **command**. The system, for example Windows High Contrast, overrides your colours with a fixed palette. Your colours are not used anymore.
+
+### The wish: `prefers-contrast`
+
+The values are `more`, `less`, `custom` and `no-preference`. On macOS, the "Increase contrast" setting triggers `more`. Respond with stronger borders and darker text. The demo simulates `prefers-contrast: more` with a switch. Its start value comes from your real setting.
+
+```css
+@media (prefers-contrast: more) {
+  :root {
+    --text: #000;
+    --border: #000;
+  }
+  .card {
+    border: 2px solid var(--border);
+  }
+}
+```
+
+<ContrastPreferenceDemo />
+
+### The command: `forced-colors`
+
+In forced colours mode, backgrounds are replaced and your shadows disappear. A button that is only recognisable through its background fill becomes an invisible text label. Secure the structure with **borders instead of background areas**. Use system colour keywords where you still need to set a colour, and use `forced-color-adjust` only when you really have to opt out for a single element, for example a colour picker swatch.
+
+```css
+@media (forced-colors: active) {
+  .button {
+    border: 2px solid ButtonText; /* the edge stays visible */
+  }
+  .button:focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .swatch {
+    forced-color-adjust: none; /* the colour is the content */
+  }
+}
+```
+
+The demo compares a button that relies on its background with one that has a border. The simulation is only an approximation of the real mode, and the demo says so. To see the real thing, turn on a high contrast theme in Windows, or emulate `forced-colors` in the DevTools.
+
+<ForcedColorsDemo />
+
+## Text size and zoom
+
+### Why `px` layouts break
+
+People enlarge text in different ways: browser zoom, a larger default font size, or the system font size. Layouts that survive this are built on `rem` and `em`, and they let containers grow. The typical pitfalls are fixed heights, `overflow: hidden` and `px` media queries, because they cut off content. The relevant criteria are [1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) (up to 200 %) and [1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html).
+
+```css
+/* Do: size everything in rem/em, let the root follow the user */
+html {
+  /* no fixed px value here */
+}
+body {
+  font-size: 1rem;
+}
+.card {
+  padding: 1rem;
+  min-block-size: 8rem; /* grows with the text, no fixed height */
+  max-inline-size: 40rem;
+}
+/* Don't */
+.card--broken {
+  height: 120px;      /* clips larger text */
+  overflow: hidden;   /* hides what does not fit */
+}
+@media (min-width: 768px) {  /* px breakpoints jump early when text is zoomed */
+  /* prefer: @media (min-width: 48em) */
+}
+```
+
+Drag the slider in the demo to simulate text zoom. The fixed card cuts the text off, and the flexible card grows with it.
+
+<TextReflowDemo />
+
+### The OS font size on the web
+
+More than 30 % of mobile users have changed the system font size. The explainer of the proposal below cites research with about 37 % of Android users and 34 % of iOS users. Whether your website follows that setting is a different story. The following list describes what happens so far when the operating system font size is set to 200 %:
+
+- **Chrome and Safari on mobile:** they ignore the OS size, and the web content stays small. The browsers do this to keep old `px` layouts from breaking. Native apps do scale (Dynamic Type).
+- **Some other browsers and platforms** (for example Firefox on Android; this comes from my talk, and I did not verify every browser) apply a full-page zoom instead. Everything grows, even `px` values, but the viewport shrinks, so breakpoints trigger earlier.
+- **Users** help themselves with pinch zoom or a browser setting. The OS setting does not help on the web.
+
+Even `rem` and `em` did not help on mobile, because `1rem` stayed 16 px. The new `text-scale` meta tag changes that. In the demo, increase the OS text size with the plus and minus buttons. With the switch off, the text stays small. With the switch on, it grows with the system setting.
+
+<TextScaleDemo />
+
+<FutureFeature title="&lt;meta name=&quot;text-scale&quot; content=&quot;scale&quot;&gt;" status="progress" badge="Chrome 146+" href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/text-scale" linkLabel="MDN">
+This is an opt-in, like the viewport meta tag. The root `font-size` follows the operating system, and only `rem` and `em` scale with it. `px` stays as it is. Chrome ships it since version 146. At the time of writing (December 2026), I found no shipped support outside Chromium, so check the MDN compatibility table before you rely on it in other browsers. To test it in Chrome, open DevTools, go to Rendering and choose "Emulate OS text scale".
+</FutureFeature>
+
+Without support, nothing breaks, and the behaviour stays as before. That makes it a perfect progressive enhancement. The opt-in is one line in the `head`:
+
+```html
+<meta name="text-scale" content="scale">
+```
+
+Some background:
+
+- The viewport meta tag is unrelated. Never set `user-scalable=no` or `maximum-scale`, because they block zoom and fail 1.4.4.
+- `text-size-adjust` only controls the text autosizing heuristic. `<meta name="text-scale" content="scale">` turns the heuristic off and ties the root to the OS.
+- Do not set a fixed `font-size` on `:root` or `html`, and do not combine the meta tag with `env(preferred-text-scale)`. The text would be scaled twice.
+- The specification is [CSS Fonts Level 5](https://www.w3.org/TR/css-fonts-5/), and the idea is described in the [CSSWG explainer](https://drafts.csswg.org/css-env-1/explainers/meta-text-scale.html).
+
+## More preferences worth knowing
+
+The media queries above are the ones you can use today. A few more exist, with very different levels of support. This is the state of my research in December 2026, so check [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries) before you rely on one of them.
+
+| Media query | Purpose | Support in December 2026 |
+| --- | --- | --- |
+| `prefers-reduced-transparency` | Fewer translucent layers, for better readability | Chromium since version 118, behind a flag in Firefox. Not Baseline. |
+| `inverted-colors` | The OS has inverted all colours | Safari only |
+| `prefers-reduced-data` | Lightweight content, for example no web fonts | Experimental, behind a flag in Chromium. Do not rely on it. |
+| `hover` and `pointer` | Touch versus mouse, to size targets and avoid hover-only content | Broadly supported |
+| `scripting` | Whether JavaScript is available | Firefox 113, Safari 17, Chromium 120 |
+
+Use them as progressive enhancements, in the same way as the others. If a browser does not know a media query, the rules inside are simply not applied.
+
+## Testing your preferences
+
+You do not have to change your computer settings to try these features. In the browser DevTools, open the Rendering panel and use the emulation options. There you can switch `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`, and you can emulate the OS text scale in Chromium. The probe demo at the top of this post reacts to these emulations as well.
+
+Check the real settings, too. Change the font size in your operating system. Turn on reduced motion, dark mode and high contrast. Then use your site the way your users do.
+
+## Conclusion
+
+A short checklist for your next review:
+
+- Text has at least 4.5:1 contrast (3:1 for large text), in light and dark mode.
+- Focus rings, icons and other UI elements have at least 3:1 against their surroundings.
+- Larger motion only plays under `prefers-reduced-motion: no-preference`.
+- Colours work in both schemes, for example through `light-dark()`, `color-mix()` and `contrast-color()`.
+- `prefers-contrast` is answered with stronger borders, and the layout survives `forced-colors`.
+- Sizes use `rem` and `em`. There are no fixed heights, and zoom is never blocked.
+- You tested with DevTools emulation and with the real operating system settings.
+
+None of this needs much code. It needs the habit of asking what the user has already told you.

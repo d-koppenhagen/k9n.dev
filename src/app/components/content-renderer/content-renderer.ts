@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode, Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode, reflectComponentType, Type } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import type { ContentNode } from '../../models/content-node.model';
@@ -28,7 +28,7 @@ export class ContentRenderer {
         items.push({
           kind: 'component',
           type: this.registry[node.component],
-          inputs: { ...node.props, children: node.children },
+          inputs: this.inputsFor(this.registry[node.component], node.props, node.children),
         });
       } else if (isDevMode()) {
         console.warn(`Unknown content component "${node.component}" is not rendered.`);
@@ -36,4 +36,10 @@ export class ContentRenderer {
     }
     return items;
   });
+
+  /** Components without a `children` input (e.g. the demos) must not receive one. */
+  private inputsFor(type: Type<unknown>, props: Record<string, unknown>, children: ContentNode[]): Record<string, unknown> {
+    const takesChildren = reflectComponentType(type)?.inputs.some((input) => input.propName === 'children');
+    return takesChildren ? { ...props, children } : { ...props };
+  }
 }

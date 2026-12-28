@@ -1,0 +1,182 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+.rm-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.rm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+.rm-button {
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text-on-accent);
+  background: var(--color-accent);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.rm-button-icon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex: none;
+}
+.rm-button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.rm-hint,
+.rm-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.rm-lanes {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.rm-lane-title {
+  margin: 0 0 var(--space-xs);
+  font-weight: 700;
+}
+.rm-track {
+  position: relative;
+  height: 2.5rem;
+  overflow: hidden;
+  background: var(--color-surface-elevated);
+  border-radius: var(--radius-sm);
+}
+.rm-box {
+  position: absolute;
+  inset-block: 0.375rem;
+  inset-inline-start: 0;
+  width: 3.5rem;
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+/* Percentages in `inset-inline-start` refer to the track. In `transform` they would refer to the box itself and the slide would have no travel. */
+@keyframes rm-slide {
+  from {
+    inset-inline-start: 0;
+  }
+  to {
+    inset-inline-start: calc(100% - 3.5rem);
+  }
+}
+@keyframes rm-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.3;
+  }
+}
+.rm-lanes--playing .rm-box--ignores {
+  animation: rm-slide 3s ease-in-out infinite alternate;
+}
+.rm-lanes--playing:not(.rm-lanes--reduced) .rm-box--respects {
+  animation: rm-slide 3s ease-in-out infinite alternate;
+}
+.rm-lanes--playing.rm-lanes--reduced .rm-box--respects {
+  animation: rm-fade 2s ease-in-out infinite alternate;
+}
+/* The demo itself also honours the real preference: no sliding for the "ignores" lane then, only the fade. */
+@media (prefers-reduced-motion: reduce) {
+  .rm-lanes--playing .rm-box--ignores {
+    animation: rm-fade 2s ease-in-out infinite alternate;
+  }
+  .rm-lanes--playing:not(.rm-lanes--reduced) .rm-box--respects {
+    animation: rm-fade 2s ease-in-out infinite alternate;
+  }
+}
+.rm-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rm-switch-input {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  background: var(--color-text-muted);
+  border-radius: 999px;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--transition-fast);
+}
+.rm-switch-input::before {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--color-background-primary);
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+}
+.rm-switch-input:checked {
+  background: var(--color-accent);
+}
+.rm-switch-input:checked::before {
+  transform: translateX(1.25rem);
+}
+.rm-switch-input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rm-switch-input,
+  .rm-switch-input::before {
+    transition: none;
+  }
+}
+
+/* Forced colours: the track and the thumb are backgrounds, so draw them with system colours. */
+@media (forced-colors: active) {
+  .rm-switch-input {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid ButtonText;
+  }
+  .rm-switch-input::before {
+    background: ButtonText;
+  }
+  .rm-switch-input:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .rm-switch-input:checked::before {
+    background: HighlightText;
+  }
+}
+@media (forced-colors: active) {
+  .rm-track {
+    border: 1px solid CanvasText;
+  }
+  .rm-box {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

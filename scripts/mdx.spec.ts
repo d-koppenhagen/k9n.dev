@@ -66,6 +66,21 @@ describe('renderMdx', () => {
     expect((group.children[0] as ComponentNode).props['label']).toBe('A');
   });
 
+  it('should pass Markdown children of a top-level FutureFeature as html nodes', async () => {
+    const { nodes } = await run('<FutureFeature title="contrast-color()" status="progress" href="https://example.com">\nText with `code`\n</FutureFeature>\n');
+    const feature = nodes[0] as ComponentNode;
+    expect(feature.component).toBe('FutureFeature');
+    expect(feature.props).toEqual({ title: 'contrast-color()', status: 'progress', href: 'https://example.com' });
+    expect(feature.children).toEqual([{ type: 'html', html: expect.stringContaining('<code>code</code>') }]);
+  });
+  it('should create childless component nodes for the demos and reject children', async () => {
+    const { nodes } = await run('<ContrastColorDemo />\n\n<TextScaleDemo />\n\n<ReducedMotionDemo />\n');
+    expect(nodes.map((n) => (n as ComponentNode).component)).toEqual(['ContrastColorDemo', 'TextScaleDemo', 'ReducedMotionDemo']);
+    await expect(run('<ReducedMotionDemo>\nText\n</ReducedMotionDemo>\n')).rejects.toBeInstanceOf(MdxError);
+  });
+  it('should require the title of FutureFeature', async () => {
+    await expect(run('<FutureFeature>\nText\n</FutureFeature>\n')).rejects.toBeInstanceOf(MdxError);
+  });
   it('should accept imports of whitelisted components and emit nothing for them', async () => {
     const { nodes } = await run("import { TabGroup, Tab } from '@k9n/components'\nimport Tab2 from './x'\n\nText\n").catch((e: unknown) => e as MdxError);
     expect(nodes).toBeUndefined();
@@ -85,7 +100,7 @@ describe('renderMdx', () => {
 
   describe('errors', () => {
     const cases: [string, string, RegExp][] = [
-      ['unknown component', '<Foo />\n', /post\.mdx:1:1 Unknown component <Foo>.*TabGroup, Tab/],
+      ['unknown component', '<Foo />\n', /post\.mdx:1:1 Unknown component <Foo>.*TabGroup, .*FutureFeature, Tab/],
       ['unknown import', "import { Foo } from 'x'\n", /post\.mdx:1:1 Cannot import "Foo"/],
       ['export', 'export const a = 1\n', /post\.mdx:1:1 export is not supported/],
       ['expression', 'Hello\n\n{1 + 1}\n', /post\.mdx:3:1 Expressions/],

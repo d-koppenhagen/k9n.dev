@@ -1,0 +1,73 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+.tr-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.tr-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+.tr-label {
+  font-weight: 700;
+}
+.tr-range {
+  flex: 1 1 10rem;
+  min-height: 44px;
+  accent-color: var(--color-accent);
+}
+.tr-range:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.tr-value {
+  min-width: 3.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tr-cards {
+  display: grid;
+  gap: var(--space-md);
+}
+.tr-card {
+  padding: 1em;
+  color: var(--color-text-primary);
+  background: var(--color-surface-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.tr-card-title {
+  margin: 0 0 0.25em;
+  font-size: 1em;
+}
+.tr-card-text {
+  margin: 0;
+}
+/* Deliberate anti-pattern: a fixed height with hidden overflow. */
+.tr-card--fixed {
+  height: 120px;
+  overflow: hidden;
+}
+.tr-card--flexible {
+  min-block-size: 7.5rem;
+}
+.tr-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.tr-icon {
+  margin-inline-end: var(--space-xs);
+  font-weight: 700;
+}
+@media (min-width: 40rem) {
+  .tr-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

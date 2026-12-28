@@ -1,0 +1,23 @@
+<div class="cp-demo">
+  <label class="cp-switch">
+    <input
+      #contrastSwitch
+      type="checkbox"
+      role="switch"
+      class="cp-switch-input"
+      aria-describedby="cp-hint"
+      [formControl]="moreControl"
+      (change)="announceContrast(contrastSwitch.checked)"
+    />
+    <span>Simulate prefers-contrast: more</span>
+  </label>
+  <p id="cp-hint" class="cp-hint">The switch simulates the setting. Its start value is the real setting of your device.</p>
+  <div class="cp-card" [class.cp-card--more]="more()">
+    <p class="cp-card-title">Example card</p>
+    <p class="cp-card-text">Text and border get stronger with more contrast.</p>
+  </div>
+  <p class="cp-status">
+    {{ statusText() }}
+  </p>
+  <app-demo-code [tokens]="codeTokens" />
+</div>
