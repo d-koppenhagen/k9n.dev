@@ -60,6 +60,7 @@ export class TalkDetailPage {
           description: currentTalk.description,
           url: `https://k9n.dev/talks/${currentTalk.slug}`,
           type: 'article',
+          draft: currentTalk.draft,
         });
       }
     });

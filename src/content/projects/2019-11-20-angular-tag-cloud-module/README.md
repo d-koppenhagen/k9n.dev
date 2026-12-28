@@ -1,7 +1,6 @@
 ---
 title: angular-tag-cloud-module — Generated word clouds for your Angular app
 description: My module angular-tag-cloud-module lets you generate word clouds / tag clouds for your Angular app
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

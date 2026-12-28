@@ -54,6 +54,8 @@ Requests without a locale prefix are permanently redirected (HTTP 301) to the de
 
 Blog posts, talks, and projects are written in Markdown with YAML frontmatter. They are **not translated** — each item has a `language` field indicating its authored language (`de` or `en`). The UI adapts by setting appropriate `lang` attributes on content blocks.
 
+Unfinished items are marked with `draft: true`. Drafts are built and reachable by direct link only (noindex, not listed, not in sitemap or `llms.txt`). See [CONTRIBUTING.md](CONTRIBUTING.md#drafts).
+
 ## Quick Start
 
 This project uses [pnpm](https://pnpm.io) as its package manager (pinned via Corepack). Enable it once with `corepack enable pnpm`.

@@ -63,7 +63,8 @@ export function parseBlogPost(filePath: string): BlogPost | null {
 
   const slug = deriveSlug(filePath);
   const thumbnail = parseThumbnail(data.thumbnail, slug);
-  const draft = data.published === false || data.draft === true;
+  const draft = parseDraft(data, filePath, 'blog post');
+  if (draft === null) return null;
   const publishedAt = parsePublishedAt(data.publishedAt);
   const linked = parseLinked(data.linked);
 
@@ -126,7 +127,8 @@ export function parseTalk(filePath: string): Talk | null {
 
   const slug = deriveSlug(filePath);
   const thumbnail = parseThumbnail(data.thumbnail, slug, 'images/talks');
-  const draft = data.published === false || data.draft === true;
+  const draft = parseDraft(data, filePath, 'talk');
+  if (draft === null) return null;
   const links = parseLinks(data.links, data.publishedAt);
   const linkExternal = !!(data.publishedAt && typeof data.publishedAt === 'object'
     && (data.publishedAt as Record<string, unknown>).linkExternal === true);
@@ -181,8 +183,9 @@ export function parseProject(filePath: string): Project | null {
 
   const slug = deriveSlug(filePath);
   const thumbnail = parseThumbnail(data.thumbnail, slug, 'images/projects');
-  const draft = data.published === false || data.status === 'draft';
-  const status = parseProjectStatus(data.status, draft);
+  const draft = parseDraft(data, filePath, 'project');
+  if (draft === null) return null;
+  const status = parseProjectStatus(data.status);
   const publishedAt = parsePublishedAt(data.publishedAt);
   const linked = parseLinked(data.linked);
 
@@ -197,6 +200,7 @@ export function parseProject(filePath: string): Project | null {
     keywords: parseKeywords(data.keywords),
     thumbnail,
     status,
+    draft,
     language,
     publishedAt,
     linked: linked.length > 0 ? linked : undefined,
@@ -400,16 +404,31 @@ function parseContentLanguage(value: unknown, filePath: string, contentType: str
 
 /**
  * Resolves the project status from frontmatter data.
+ * `draft` is not a status: drafts are marked with `draft: true` only.
  */
-function parseProjectStatus(status: unknown, isDraft: boolean): 'active' | 'maintained' | 'archived' | 'draft' {
-  if (isDraft) return 'draft';
-  if (status === 'active' || status === 'maintained' || status === 'archived' || status === 'draft') {
+function parseProjectStatus(status: unknown): 'active' | 'maintained' | 'archived' {
+  if (status === 'active' || status === 'maintained' || status === 'archived') {
     return status;
   }
   // Default to 'active' if no status specified
   return 'active';
 }
-
+/**
+ * Reads the draft flag. `draft: true` is the only way to mark content as draft.
+ * The legacy `published` key is rejected: the file is skipped (returns null) so a
+ * formerly unpublished item can never go live by accident.
+ */
+function parseDraft(data: Record<string, unknown>, filePath: string, contentType: string): boolean | null {
+  if ('published' in data) {
+    console.warn(`[frontmatter] Skipping ${contentType} "${filePath}": the legacy "published" key is no longer supported. Use "draft: true" for drafts and remove "published".`);
+    return null;
+  }
+  if (contentType === 'project' && data.status === 'draft') {
+    console.warn(`[frontmatter] Skipping ${contentType} "${filePath}": \"status: draft\" is no longer supported. Use "draft: true" instead.`);
+    return null;
+  }
+  return data.draft === true;
+}
 // --- Duplicate slug tracking ---
 
 export interface DuplicateTracker {

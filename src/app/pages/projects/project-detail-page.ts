@@ -54,6 +54,7 @@ export class ProjectDetailPage {
           description: currentProject.description,
           url: `https://k9n.dev/projects/${currentProject.slug}`,
           type: 'article',
+          draft: currentProject.draft,
         });
       }
     });

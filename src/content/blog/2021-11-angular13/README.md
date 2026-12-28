@@ -1,7 +1,6 @@
 ---
 title: Angular 13 ist da! Die wichtigsten Neuerungen im Überblick
 description: Anfang November 2021 erschien die neue Major-Version 13 von Angular. In diesem Artikel stellen wir wie immer die wichtigsten Neuigkeiten vor.
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

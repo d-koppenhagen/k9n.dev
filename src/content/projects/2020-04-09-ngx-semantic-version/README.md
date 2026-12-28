@@ -1,7 +1,6 @@
 ---
 title: ngx-semantic-version — An Angular Schematic to enhance your release workflow
 description: Simply add and configure commitlint, husky, commitizen and standard-version for your Angular project by using Angular Schematics
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

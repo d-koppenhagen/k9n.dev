@@ -1,7 +1,6 @@
 ---
 title: "Mind the A11y Gap: Die häufigsten Fallstricke bei der Umsetzung barrierefreier Webanwendungen"
 description: "Die BASTA! ist eine unabhängige Konferenz für .NET, Web und KI-Innovationen im deutschsprachigen Raum in Mainz. In der Session auf der zeige ich, welche Accessibility-Stolperfallen in modernen Webanwendungen lauern und wie wir sie mit praktischen Techniken und Tools überbrücken können."
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

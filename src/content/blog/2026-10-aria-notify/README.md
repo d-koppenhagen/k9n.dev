@@ -1,7 +1,6 @@
 ---
 title: "Announcing Without a Live Region: Meet the ariaNotify() API"
 description: "ariaNotify() is a native browser API that lets you trigger screen reader announcements programmatically - no hidden live region, no DOM mutation tricks. Learn how it works, how its normal and high priorities map to aria-live, how language selection and the aria-notify Permissions Policy behave, which caveats to watch for, and how to adopt it today with a progressive-enhancement fallback to live regions."
-published: true
 author:
   name: 'Danny Koppenhagen'
   mail: mail@k9n.dev

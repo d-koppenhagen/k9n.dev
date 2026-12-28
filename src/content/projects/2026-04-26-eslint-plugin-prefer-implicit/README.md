@@ -1,7 +1,6 @@
 ---
 title: 'ESLint Plugin Prefer Implicit'
 description: An ESLint plugin that enforces implicit HTML semantics over explicit ARIA attributes and roles. It helps reduce redundant ARIA usage, prevent accessibility regressions, and encourage native HTML semantics.
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

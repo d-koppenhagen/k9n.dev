@@ -1,7 +1,6 @@
 ---
 title: 'Zu Gast bei Software-Architektur im Stream: Barrierefreiheit in Web-Projekten – Von der Architektur bis zur Implementierung'
 description: 'Barrierefreiheit ist kein “Nice-to-have” mehr, sondern wird spätestens durch das Barrierefreiheitsstärkungsgesetz (BFSG) seit Mitte 2025 für viele digitale Dienste zur Pflicht. Doch wie integriert man Accessibility erfolgreich in moderne Web-Architekturen? In diesem Stream diskutiere ich zusammen mit Maximilian Franzke und Ralf D. Müller, wie sie barrierefreie Web-Anwendungen entwickeln – von der strategischen Architekturentscheidung bis zur praktischen Umsetzung.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

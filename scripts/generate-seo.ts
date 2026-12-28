@@ -61,7 +61,7 @@ function escapeXml(str: string): string {
  * Excludes:
  * - Blog posts with draft: true
  * - Talks with draft: true
- * - Projects with status: "draft"
+ * - Projects with draft: true
  * - Blog posts with publishedAt.linkExternal: true (external articles)
  * - Talks with linkExternal: true (external talks)
  */
@@ -111,7 +111,7 @@ export function generateSitemap(
 
   // Projects (exclude drafts)
   for (const project of projects) {
-    if (project.status === 'draft') continue;
+    if (project.draft) continue;
 
     entries.push({
       path: `/projects/${project.slug}`,
@@ -152,7 +152,7 @@ export function generateRobotsTxt(): string {
  * - Blog posts with publishedAt.linkExternal: true (no local page exists)
  * - Talks with draft: true
  * - Talks with linkExternal: true
- * - Projects with status: "draft"
+ * - Projects with draft: true
  */
 export function generateLlmsTxt(
   posts: BlogPost[],
@@ -223,7 +223,7 @@ export function generateLlmsTxt(
   lines.push('');
 
   for (const project of projects) {
-    if (project.status === 'draft') continue;
+    if (project.draft) continue;
 
     const lang = project.language ?? 'de';
     lines.push(`- [${lang}] ${BASE_URL}/projects/${project.slug}`);

@@ -5,7 +5,6 @@ description: |
   Mit den letzten Major-Versionen des Frameworks wurden einige wichtige neue Konzepte und Features eingeführt.
   Wir berichten darüber regelmäßig in unseren Blogposts zu den Angular-Releases.
   In diesem Artikel wollen wir das Beispielprojekt "BookMonkey" aus dem Angular-Buch aktualisieren und die neuesten Konzepte von Angular praktisch einsetzen.
-published: true
 author:
   name: Danny Koppenhagen und Ferdinand Malcher
   mail: team@angular-buch.com

@@ -1,7 +1,6 @@
 ---
 title: 'Accessibility in Angular – Angulars features for a better and more inclusive web'
 description: 'The Angular Framework brings us some built-in features to help in creating accessible components and applications by wrapping common best practices and techniques. In this talk at the Angular Berlin Meetup, I presented these concepts and features.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

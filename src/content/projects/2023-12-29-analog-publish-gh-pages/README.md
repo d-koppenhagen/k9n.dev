@@ -1,7 +1,6 @@
 ---
 title: 'Analog Publish GitHub Pages'
 description: When I migrated my personal website/blog to use AnalogJS, I created a GitHub Action which simplifies the deployment at GitHub Pages.
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

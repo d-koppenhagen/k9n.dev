@@ -92,6 +92,7 @@ export class BlogDetailPage {
           publishedTime: currentPost.created,
           modifiedTime: currentPost.updated,
           keywords: currentPost.keywords,
+          draft: currentPost.draft,
           atprotoDocumentUri: currentPost.atprotoRkey
             ? `at://${AUTHOR.atproto.did}/site.standard.document/${currentPost.atprotoRkey}`
             : undefined,
@@ -107,7 +108,10 @@ export class BlogDetailPage {
           ...(currentPost.updated ? { dateModified: currentPost.updated } : {}),
           ...(imageUrl ? { image: imageUrl } : {}),
         };
-        this.metaService.injectJsonLd(articleSchema);
+        // Drafts carry no structured data
+        if (!currentPost.draft) {
+          this.metaService.injectJsonLd(articleSchema);
+        }
       }
     });
   }

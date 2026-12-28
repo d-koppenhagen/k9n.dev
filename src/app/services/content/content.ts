@@ -5,9 +5,9 @@ import type {
   Project,
   PaginatedResult,
 } from '../../models/content.model';
-import { BLOG_POSTS } from '../../content/blog-posts.generated';
-import { TALKS } from '../../content/talks.generated';
-import { PROJECTS } from '../../content/projects.generated';
+import { BLOG_POSTS, DRAFT_BLOG_POSTS } from '../../content/blog-posts.generated';
+import { TALKS, DRAFT_TALKS } from '../../content/talks.generated';
+import { PROJECTS, DRAFT_PROJECTS } from '../../content/projects.generated';
 
 @Service()
 export class Content {
@@ -15,16 +15,21 @@ export class Content {
   readonly talks = signal<Talk[]>(TALKS);
   readonly projects = signal<Project[]>(PROJECTS);
 
+  // Drafts are reachable by direct link only: detail lookups include them, lists do not.
+  private readonly draftBlogPosts = signal<BlogPost[]>(DRAFT_BLOG_POSTS);
+  private readonly draftTalks = signal<Talk[]>(DRAFT_TALKS);
+  private readonly draftProjects = signal<Project[]>(DRAFT_PROJECTS);
+
   getBlogPost(slug: string): BlogPost | undefined {
-    return this.blogPosts().find((post) => post.slug === slug);
+    return [...this.blogPosts(), ...this.draftBlogPosts()].find((post) => post.slug === slug);
   }
 
   getTalk(slug: string): Talk | undefined {
-    return this.talks().find((talk) => talk.slug === slug);
+    return [...this.talks(), ...this.draftTalks()].find((talk) => talk.slug === slug);
   }
 
   getProject(slug: string): Project | undefined {
-    return this.projects().find((project) => project.slug === slug);
+    return [...this.projects(), ...this.draftProjects()].find((project) => project.slug === slug);
   }
 
   getRecentBlogPosts(count: number): BlogPost[] {

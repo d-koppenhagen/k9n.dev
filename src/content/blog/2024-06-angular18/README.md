@@ -1,7 +1,6 @@
 ---
 title: "Angular 18 ist da: Signals, Signals, Signals!"
 description: "Und schon wieder ist ein halbes Jahr vergangen: Angular Version 18 ist jetzt verfügbar! In den letzten Versionen wurden viele neue Funktionen und Verbesserungen eingeführt. Diesmal lag der Fokus darauf, die bereits ausgelieferten APIs zu stabilisieren, diverse Feature Requests zu bearbeiten und eines der am meisten nachgefragten Projekte auf der Roadmap experimentell zu veröffentlichen: die Zoneless Change Detection."
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

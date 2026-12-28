@@ -3,7 +3,6 @@ title: "Angular Signal Forms Part 1: Getting Started with the Basics"
 description: "Angular introduces Signal Forms with Version 21.0.0-next.2, an experimental but promising approach to form handling that leverages Angular's reactive Signal primitive.
 This new API offers a declarative way to build forms with full control over the data model and built-in schema validation.
 In this first part of our three-part series, we'll cover the fundamentals you need to get started with Signal Forms."
-published: true
 author:
   name: Danny Koppenhagen and Ferdinand Malcher
   mail: mail@k9n.dev

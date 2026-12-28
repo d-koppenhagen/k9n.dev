@@ -1,7 +1,6 @@
 ---
 title: vscode-file-tree-to-text-generator — A Visual Studio Code Extension to generate file trees
 description: Generate file trees from your VS Code Explorer for different Markdown, LaTeX, ASCII or a userdefined format
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

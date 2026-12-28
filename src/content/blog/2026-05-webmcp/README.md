@@ -1,7 +1,6 @@
 ---
 title: "WebMCP: KI-Agenten in Angular-Apps integrieren"
 description: "Die Integration von KI-Agenten in Web-Anwendungen wird in den nächsten Jahren ein zentrales Thema. Mit dem in Entwicklung befindlichen Vorschlag WebMCP sollen Webseiten dem Browser – und damit angeschlossenen KI-Agenten – strukturierte Tools zur Verfügung stellen können. Die Webseite deklariert ihre Fähigkeiten, und der Agent ruft sie direkt auf."
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

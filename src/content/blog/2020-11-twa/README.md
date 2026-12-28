@@ -1,7 +1,6 @@
 ---
 title: 'Trusted Web Activitys (TWA) mit Angular'
 description: 'Progressive Web Apps sind in den letzten Jahren immer populärer geworden. In diesem Blogpost werde ich Ihnen zeigen, wie Sie Ihre PWA auf einfachem Weg in den Google Play Store für Android bringen können, ohne eine echte Android-App mit Webview zu entwickeln, die lediglich eine Website aufruft.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

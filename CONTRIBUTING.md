@@ -157,6 +157,25 @@ ng build
 
 Production build (`localize: true`) generates both `/de/` and `/en/` bundles in `dist/k9n-dev/browser/`.
 
+### Drafts
+
+Mark a blog post, talk or project as draft with `draft: true` in the frontmatter. This is the only way to do so. The legacy keys `published:` (any value) and `status: draft` (projects) are no longer supported: the build skips such files with a warning.
+
+```yaml
+---
+title: My unfinished post
+draft: true
+---
+```
+
+A draft is built and reachable by direct link in both locales (`/de/blog/<slug>`, `/en/blog/<slug>`), but it is:
+
+- not listed on the home page, list pages, tag filters, series navigation or pagination
+- not in `sitemap.xml`, `llms.txt`, the atproto sync or any other generated file
+- served with `<meta name="robots" content="noindex, nofollow">` and without JSON-LD. `robots.txt` has no entry for it on purpose, since a `Disallow` rule would reveal the URL.
+
+`pnpm run build:content` logs a `console.warn` with slug and file path for every draft. Remove `draft: true` to publish.
+
 ### Content Language vs. UI Language
 
 Static UI texts (navigation, buttons, labels) are translated via the i18n system. Content (blog posts, talks, projects) is **not translated** — it stays in its authored language.

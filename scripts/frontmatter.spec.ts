@@ -59,7 +59,6 @@ thumbnail:
   header: images/test-header.jpg
   card: images/test-card.jpg
 series: test-series
-published: true
 language: en
 ---
 
@@ -131,19 +130,20 @@ Content.
     consoleSpy.mockRestore();
   });
 
-  it('should mark draft: true when published is false', () => {
-    const filePath = writeTestFile('draft-post.md', `---
-title: "Draft Post"
+  it('should reject the legacy published key (skip with warning)', () => {
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const filePath = writeTestFile('legacy-published.md', `---
+title: "Legacy Post"
 created: 2025-01-15
 published: false
 ---
 
-Draft content.
+Content.
 `);
 
-    const result = parseBlogPost(filePath);
-    expect(result).not.toBeNull();
-    expect(result!.draft).toBe(true);
+    expect(parseBlogPost(filePath)).toBeNull();
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('legacy "published" key'));
+    consoleSpy.mockRestore();
   });
 
   it('should mark draft: true when draft field is true', () => {
@@ -257,11 +257,10 @@ Content.
     expect(result!.author).toEqual({ name: 'Jane Doe', mail: 'mail@k9n.dev' });
   });
 
-  it('should not mark as draft when published is true', () => {
+  it('should default draft to false when no flag is set', () => {
     const filePath = writeTestFile('published-post.md', `---
 title: "Published Post"
 created: 2025-01-15
-published: true
 ---
 
 Content.
@@ -330,7 +329,6 @@ Content here.
     const filePath = writeTestFile('legacy-talk.md', `---
 title: "Legacy Talk"
 description: "A legacy talk"
-published: true
 created: 2024-01-16
 publishedAt:
   name: DB Systel Tech Stories
@@ -400,12 +398,12 @@ Content.
     consoleSpy.mockRestore();
   });
 
-  it('should mark draft when published is false', () => {
+  it('should mark draft when draft is true', () => {
     const filePath = writeTestFile('draft-talk.md', `---
 title: "Draft Talk"
 date: 2024-06-15
 event: "Conference"
-published: false
+draft: true
 ---
 
 Content.
@@ -414,6 +412,23 @@ Content.
     const result = parseTalk(filePath);
     expect(result).not.toBeNull();
     expect(result!.draft).toBe(true);
+  });
+
+  it('should reject the legacy published key (skip with warning)', () => {
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const filePath = writeTestFile('legacy-talk-published.md', `---
+title: "Legacy Talk"
+date: 2024-06-15
+event: "Conference"
+published: false
+---
+
+Content.
+`);
+
+    expect(parseTalk(filePath)).toBeNull();
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('legacy "published" key'));
+    consoleSpy.mockRestore();
   });
 });
 
@@ -492,41 +507,49 @@ Content.
     consoleSpy.mockRestore();
   });
 
-  it('should set status to draft when status is "draft"', () => {
+  it('should mark a project as draft when draft is true', () => {
     const filePath = writeTestFile('draft-project.md', `---
 title: "Draft Project"
 created: 2023-12-29
-status: draft
+draft: true
 ---
-
 Content.
 `);
-
     const result = parseProject(filePath);
     expect(result).not.toBeNull();
-    expect(result!.status).toBe('draft');
+    expect(result!.draft).toBe(true);
+    expect(result!.status).toBe('active');
   });
-
-  it('should set status to draft when published is false', () => {
+  it('should not support status: draft anymore (skip with warning)', () => {
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const filePath = writeTestFile('legacy-status-draft.md', `---
+title: "Legacy Draft Project"
+created: 2023-12-29
+status: draft
+---
+Content.
+`);
+    expect(parseProject(filePath)).toBeNull();
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('status: draft'));
+    consoleSpy.mockRestore();
+  });
+  it('should reject the legacy published key (skip with warning)', () => {
+    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const filePath = writeTestFile('unpublished-project.md', `---
 title: "Unpublished Project"
 created: 2023-12-29
 published: false
 ---
-
 Content.
 `);
-
-    const result = parseProject(filePath);
-    expect(result).not.toBeNull();
-    expect(result!.status).toBe('draft');
+    expect(parseProject(filePath)).toBeNull();
+    expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining('legacy "published" key'));
+    consoleSpy.mockRestore();
   });
-
   it('should default status to active when not specified', () => {
     const filePath = writeTestFile('no-status-project.md', `---
 title: "No Status Project"
 created: 2023-12-29
-published: true
 ---
 
 Content.

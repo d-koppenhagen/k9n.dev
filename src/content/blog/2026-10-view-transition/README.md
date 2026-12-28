@@ -1,7 +1,6 @@
 ---
 title: "View Transitions in Angular: Shared-Element-Animationen zwischen Routen"
 description: "Ein Routenwechsel in einer Single-Page-Anwendung ist meist ein harter Schnitt: Die eine Ansicht verschwindet, die nächste erscheint. Mit der View Transitions API des Browsers lässt sich dieser Wechsel in eine flüssige Animation verwandeln. Das Beste dabei: Angular bringt die passende Integration gleich mit."
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

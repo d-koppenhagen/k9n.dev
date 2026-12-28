@@ -1,7 +1,6 @@
 ---
 title: 'Route based navigation menus in Vue'
 description: 'Learn how to build a dynamic navigation menu based on the route configuration using Vue3 and Vue Router.'
-published: true
 author:
   name: 'Danny Koppenhagen'
   mail: mail@k9n.dev

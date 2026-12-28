@@ -47,6 +47,7 @@ function createProject(overrides: Partial<Project> = {}): Project {
     created: '2024-01-10',
     keywords: [],
     status: 'active',
+    draft: false,
     content: '',
     ...overrides,
   };
@@ -166,7 +167,7 @@ describe('generateSitemap', () => {
   });
 
   it('should exclude draft projects', () => {
-    const draftProject = createProject({ slug: 'draft-project', status: 'draft' });
+    const draftProject = createProject({ slug: 'draft-project', draft: true });
     const activeProject = createProject({ slug: 'active-project', status: 'active' });
 
     const xml = generateSitemap([], [], [draftProject, activeProject]);
@@ -363,7 +364,7 @@ describe('generateLlmsTxt', () => {
   });
 
   it('should exclude draft projects', () => {
-    const draftProject = createProject({ slug: 'draft-project', status: 'draft' });
+    const draftProject = createProject({ slug: 'draft-project', draft: true });
     const activeProject = createProject({ slug: 'active-project', status: 'active' });
 
     const output = generateLlmsTxt([], [], [draftProject, activeProject]);

@@ -1,7 +1,6 @@
 ---
 title: 'IT@DB Podcast Folge #73: Digitale Barrierefreiheit'
 description: 'Zusammen mit Maximilian Franzke von der DB Systel, war ich zu Gast beim IT@DB Podcast von Jan Götze. Hier haben wir darüber gesprochen, warum es in unserer zunehmend digitalisierten Welt von entscheidender Bedeutung ist, dass wir die Prinzipien der digitalen Barrierefreiheit fest in unserer Gestaltung und Entwicklung von digitalen Produkten verankern. Barrierefreiheit geht weit über bloße Compliance hinaus – es ist die Grundlage für eine inklusive und gerechte Online-Erfahrung!'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

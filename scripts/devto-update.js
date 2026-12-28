@@ -202,7 +202,7 @@ function main() {
       const options = {
         body_markdown: revisedLocalArticleData.content,
         title: revisedLocalArticleData.title,
-        published: Boolean(revisedLocalArticleData.published),
+        published: !revisedLocalArticleData.draft,
         main_image: `${BASE_URL}/${revisedLocalArticleData.thumbnail.header}`,
         canonical_url: `${BASE_URL}/blog/${localArticleMatch.name}`,
         description: revisedLocalArticleData.description,

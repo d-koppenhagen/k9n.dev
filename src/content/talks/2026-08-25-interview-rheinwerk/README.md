@@ -1,7 +1,6 @@
 ---
 title: "Angular meistern: die Autoren im Interview"
 description: "Angular hat sich in den letzten Jahren grundlegend gewandelt. Im Interview mit dem Rheinwerk Verlag erklären Ferdinand Malcher, Danny Koppenhagen und Johannes Hoppe – Autoren des neuen Angular-Praxisbuchs – was Sie ab Version 22 wissen müssen."
-published: true
 created: 2026-08-25
 updated: 2026-08-25
 event: Rheinwerk Verlag

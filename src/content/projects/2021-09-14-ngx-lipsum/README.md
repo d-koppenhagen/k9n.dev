@@ -1,7 +1,6 @@
 ---
 title: ngx-lipsum
 description: Easily use lorem ipsum dummy texts in your angular app
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

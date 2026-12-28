@@ -2,6 +2,9 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { DRAFT_BLOG_POSTS } from '../src/app/content/blog-posts.generated';
+import { DRAFT_TALKS } from '../src/app/content/talks.generated';
+import { DRAFT_PROJECTS } from '../src/app/content/projects.generated';
 
 const ROOT_DIR = resolve(import.meta.dirname, '..');
 const BROWSER_DIR = join(ROOT_DIR, 'dist', 'k9n-dev', 'browser');
@@ -276,5 +279,41 @@ describe('Build Output Integration Tests', () => {
       const externalScripts = html.match(/<script[^>]+src=["']https?:\/\//gi);
       expect(externalScripts).toBeNull();
     });
+  });
+});
+describe('Draft content in build output', () => {
+  const drafts = [
+    ...DRAFT_BLOG_POSTS.map((item) => ({ path: `/blog/${item.slug}`, slug: item.slug })),
+    ...DRAFT_TALKS.map((item) => ({ path: `/talks/${item.slug}`, slug: item.slug })),
+    ...DRAFT_PROJECTS.map((item) => ({ path: `/projects/${item.slug}`, slug: item.slug })),
+  ];
+  const listPages = ['/', '/blog', '/talks', '/projects'];
+
+  it.skipIf(drafts.length === 0)('should prerender every draft in all locales with noindex', () => {
+    for (const locale of ['de', 'en']) {
+      for (const draft of drafts) {
+        const file = join(BROWSER_DIR, locale, draft.path.replace(/^\//, ''), 'index.html');
+        expect(existsSync(file), `Missing ${file}`).toBe(true);
+        expect(readFileSync(file, 'utf-8')).toMatch(/<meta[^>]*name="robots"[^>]*content="noindex, nofollow"/);
+      }
+    }
+  });
+
+  it.skipIf(drafts.length === 0)('should not list drafts in sitemap, llms.txt, robots.txt or list pages', () => {
+    const generated = ['sitemap.xml', 'llms.txt', 'robots.txt']
+      .map((file) => join(DIST_DIR, file))
+      .filter((file) => existsSync(file));
+    for (const file of generated) {
+      const content = readFileSync(file, 'utf-8');
+      for (const draft of drafts) {
+        expect(content, `${draft.slug} leaked into ${file}`).not.toContain(draft.slug);
+      }
+    }
+    for (const page of listPages) {
+      const html = readRouteHtml(page);
+      for (const draft of drafts) {
+        expect(html, `${draft.slug} leaked into ${page}`).not.toContain(draft.slug);
+      }
+    }
   });
 });

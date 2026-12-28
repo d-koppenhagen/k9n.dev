@@ -1,7 +1,6 @@
 ---
 title: Angular 16 ist da! Die wichtigsten Neuerungen im Überblick
 description: "Am 4. Mai 2023 erschien die neue Major-Version von Angular: Angular 16! Das Angular-Team hat einige neue Features und Konzepte in diesem Release verpackt. Die größte Neuerung sind die Signals, die als erste Developer Preview in der neuen Version ausprobiert werden können."
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

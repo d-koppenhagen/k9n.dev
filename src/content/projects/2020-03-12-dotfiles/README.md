@@ -1,7 +1,6 @@
 ---
 title: .dotfiles — My macOS Development Environment
 description: A comprehensive dotfiles repository for bootstrapping a fully configured macOS development environment — from shell, editor, and Git to Homebrew packages, macOS system preferences, and iTerm2.
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

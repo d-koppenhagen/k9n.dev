@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Content } from './content';
+import { DRAFT_BLOG_POSTS } from '../../content/blog-posts.generated';
 
 describe('Content', () => {
   let service: Content;
@@ -214,6 +215,22 @@ describe('Content', () => {
     it('should expose projects as a signal with array content', () => {
       const projects = service.projects();
       expect(Array.isArray(projects)).toBe(true);
+    });
+  });
+
+  describe('drafts', () => {
+    it('should not contain drafts in the listed signals', () => {
+      expect(service.blogPosts().some((post) => post.draft)).toBe(false);
+      expect(service.talks().some((talk) => talk.draft)).toBe(false);
+      expect(service.projects().some((project) => project.draft)).toBe(false);
+    });
+
+    it('should resolve a draft by slug for direct links', () => {
+      const draft = DRAFT_BLOG_POSTS[0];
+      if (!draft) return;
+      expect(service.getBlogPost(draft.slug)?.draft).toBe(true);
+      expect(service.getRecentBlogPosts(1000).some((post) => post.slug === draft.slug)).toBe(false);
+      expect(service.getPaginatedBlogPosts(1, 1000).items.some((post) => post.slug === draft.slug)).toBe(false);
     });
   });
 });

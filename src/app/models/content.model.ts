@@ -80,7 +80,8 @@ export interface Project {
   url?: string;
   keywords: string[];
   thumbnail?: Thumbnail;
-  status: 'active' | 'maintained' | 'archived' | 'draft';
+  status: 'active' | 'maintained' | 'archived';
+  draft: boolean;
   language?: 'de' | 'en';
   publishedAt?: PublishedAt;
   linked?: LinkedPlatform[];

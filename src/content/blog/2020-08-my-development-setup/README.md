@@ -1,7 +1,6 @@
 ---
 title: 'My Development Setup'
 description: 'In this article I will present you what tools I am using during my day-to-day development. Also I will show you a list of extensions and their purpose that help me (and probably you too!) to be more productive.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

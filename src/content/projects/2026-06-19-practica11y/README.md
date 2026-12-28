@@ -1,7 +1,6 @@
 ---
 title: 'Practica11y'
 description: A gamified, browser-based learning platform for web accessibility. Developers solve interactive challenges directly in the browser to learn the practical implementation of accessibility and WCAG guidelines.
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

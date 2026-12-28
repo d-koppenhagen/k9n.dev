@@ -3,7 +3,6 @@ title: Dig deeper into static site generation with Scully and use the most out o
 description: 'In this article about Scully, I will introduce some more advanced features.
 You will learn how you can setup a custom Markdown module and how you can use AsciiDoc with Scully.
 I will guide you through the process of how to handle protected routes using a custom route plugin.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

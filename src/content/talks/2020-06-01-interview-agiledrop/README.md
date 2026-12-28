@@ -1,7 +1,6 @@
 ---
 title: 'Interview mit Agiledrop'
 description: 'Im Interview mit Agiledrop spreche ich über meinen Weg zur Webentwicklung und wie ich dazu kam Co-Autor des deutschsprachigen Angular Buchs zu sein. Weiterhin berichte ich von meinen praktischen Erfahrungen mit Angular und Vue.js und in welchem Fall ich auf Angular oder Vue.js setzen würde.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

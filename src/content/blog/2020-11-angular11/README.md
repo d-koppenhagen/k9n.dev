@@ -1,7 +1,6 @@
 ---
 title: 'Angular 11 ist da! Die wichtigsten Neuerungen im Überblick'
 description: 'Es hätte kein schöneres Datum sein können: am 11.11.2020 wurde die neue Major-Version Angular 11.0 veröffentlicht. Wir werden Ihnen in diesem Artikel die wichtigsten Neuerungen vorstellen.'
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

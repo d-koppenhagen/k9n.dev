@@ -1,7 +1,6 @@
 ---
 title: 'Angular 9 ist da! Die wichtigsten Neuerungen im Überblick'
 description: 'Am 6. Februar 2020 wurde bei Google in Kalifornien der "rote Knopf" gedrückt: Das lang erwartete neue Release ist da – die neue Major-Version Angular 9.0! Wir werden Ihnen in diesem Artikel die wichtigsten Neuerungen vorstellen.'
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

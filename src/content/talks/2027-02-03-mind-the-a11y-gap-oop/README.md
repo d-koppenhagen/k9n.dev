@@ -1,7 +1,6 @@
 ---
 title: "Mind the A11y Gap: Die häufigsten Fallstricke bei der Umsetzung barrierefreier Webanwendungen"
 description: "Die OOP Konferenz ist eine Konferenz für Software-Architektur und moderne Softwareentwicklung in München. In meiner Session zeige ich die häufigsten Barrierefreiheits-Fallstricke in modernen Webanwendungen, warum sie auftreten und wie man sie wirksam löst."
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

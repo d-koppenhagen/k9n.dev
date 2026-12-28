@@ -1,7 +1,6 @@
 ---
 title: 'Mind the A11y Gap'
 description: 'In this talk at the Leipzig.js Meetup, I explored the accessibility gap in modern web development – what it is, why it exists, and how we as developers can bridge it with practical techniques and tools.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

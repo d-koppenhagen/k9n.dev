@@ -1,7 +1,6 @@
 ---
 title: Angular 15 ist da! Die wichtigsten Neuerungen im Überblick
 description: "Am 16. November 2022 erschien die neue Major-Version Angular 15! Im Fokus des neuen Releases standen vor allem diese Themen: Stabilisierung der Standalone Components, funktionale Guards, Resolver und Interceptors sowie die Vereinfachung der initial generierten Projektdateien."
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

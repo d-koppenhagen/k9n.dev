@@ -1,7 +1,6 @@
 ---
 title: 'Angular 10 ist da! Die wichtigsten Neuerungen im Überblick'
 description: 'Nach nur vier Monaten Entwicklungszeit wurde am 24. Juni 2020 die neue Major-Version Angular 10.0 veröffentlicht! Wir werden Ihnen in diesem Artikel die wichtigsten Neuerungen vorstellen.'
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

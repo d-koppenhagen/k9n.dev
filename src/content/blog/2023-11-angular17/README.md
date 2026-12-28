@@ -1,7 +1,6 @@
 ---
 title: Angular 17 ist da! Die wichtigsten Neuerungen im Überblick
 description: "Es ist wieder ein halbes Jahr vorbei: Anfang November 2023 erschien die neue Major-Version Angular 17! Der neue Control Flow und Deferred Loading sind nur einige der neuen Features. Wir fassen die wichtigsten Neuigkeiten zu Angular 17 in diesem Blogpost zusammen."
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

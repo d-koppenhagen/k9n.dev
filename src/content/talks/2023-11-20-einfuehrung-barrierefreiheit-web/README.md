@@ -1,7 +1,6 @@
 ---
 title: 'A11y: EAA, BFSG, WCAG, WAI, ARIA, WTF? – it’s for the people stupid!'
 description: 'Accessibility betrifft uns täglich und immer, wenn wir Software verwenden. Es ist an uns, diese umzusetzen. In unserem Talk von der W-JAX am 07.11.2023 zeigen wir euch, wie ihr eure Webanwendungen von Beginn an mit einfachen Mitteln zu einem hohen Grad barrierefrei gestaltet und entwickelt.'
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

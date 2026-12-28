@@ -1,7 +1,6 @@
 ---
 title: "When Your Live Region Isn't Live: Fixing aria-live in Angular, React, and Vue"
 description: 'Learn how to fix aria-live regions that fail silently in modern SPAs. Discover why screen readers miss your announcements when frameworks recreate DOM elements, understand the difference between polite and assertive announcements, learn about live region roles and the native output element, meet the modern native ariaNotify() API (Baseline since September 2026), and implement two reliable patterns - local and global live regions - with concrete examples for Angular, Vue, and React applications.'
-published: true
 author:
   name: 'Danny Koppenhagen'
   mail: mail@k9n.dev

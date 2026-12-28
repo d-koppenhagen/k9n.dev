@@ -1,7 +1,6 @@
 ---
 title: Angular 14 ist da! Die wichtigsten Neuerungen im Überblick
 description: Am 2. Juni 2022 erschien die neue Major-Version Angular 14! Während die letzten Hauptreleases vor allem interne Verbesserungen für das Tooling mitbrachten, hat Angular 14 einige spannende neue Features mit an Bord. In diesem Artikel stellen wir wie immer die wichtigsten Neuigkeiten vor.
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

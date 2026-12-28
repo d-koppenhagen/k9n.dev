@@ -1,7 +1,6 @@
 ---
 title: 'Maintainer: vue3-openlayers'
 description: Since April 2023, I am actively maintaining and evolving the vue3-openlayers library — An OpenLayers Wrapper for Vue3.
-published: true
 author:
   name: Danny Koppenhagen
   mail: mail@k9n.dev

@@ -1,7 +1,6 @@
 ---
 title: Angular 12 ist da! Die wichtigsten Neuerungen im Überblick
 description: Am 12.05.2021 wurde die neue Major-Version Angular 12.0 veröffentlicht – ein halbes Jahr nach dem Release von Angular 11. In diesem Artikel stellen wir wieder die wichtigsten Neuerungen vor.
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com

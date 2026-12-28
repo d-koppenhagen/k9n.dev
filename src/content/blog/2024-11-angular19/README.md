@@ -1,7 +1,6 @@
 ---
 title: "Angular 19 ist da!"
 description: "Neben grauen Herbsttagen hat der November in Sachen Angular einiges zu bieten: Am 19. November 2024 wurde die neue Major-Version Angular 19 releaset! Angular bringt mit der Resource API und dem Linked Signal einige neue Features mit. Standalone Components müssen außerdem nicht mehr explizit als solche markiert werden. Wir stellen in diesem Blogpost alle wichtigen Neuerungen vor!"
-published: true
 author:
   name: Angular Buch Team
   mail: team@angular-buch.com
