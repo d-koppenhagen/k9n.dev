@@ -1,0 +1,21 @@
+<div class="cs-demo">
+  <fieldset class="cs-options" aria-describedby="cs-hint">
+    <legend>color-scheme of the panel</legend>
+    @for (option of options; track option.value) {
+      <label class="cs-option">
+        <input type="radio" name="scheme" class="cs-radio" [value]="option.value" [formControl]="schemeControl" />
+        <span>{{ option.label }}</span>
+      </label>
+    }
+  </fieldset>
+  <div class="cs-panel" [style.color-scheme]="colorScheme()">
+    <p class="cs-panel-title">Preview panel</p>
+    <p class="cs-panel-text">Colours and native elements follow the selected scheme.</p>
+    <div class="cs-controls">
+      <input type="text" class="cs-input" value="Native input" aria-label="Example input field" />
+      <button type="button" class="cs-button">Native button</button>
+    </div>
+  </div>
+  <p id="cs-hint" class="cs-hint">"System" follows the operating system, not the theme switch of this page.</p>
+  <app-demo-code [tokens]="codeTokens()" />
+</div>

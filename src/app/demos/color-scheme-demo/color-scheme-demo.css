@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.cs-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.cs-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cs-options legend {
+  margin-block-end: var(--space-xs);
+  padding: 0;
+  font-weight: 700;
+}
+
+.cs-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.cs-radio {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.cs-radio:focus-visible,
+.cs-input:focus-visible,
+.cs-button:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The panel uses only light-dark() colors, so color-scheme alone decides how it looks. */
+.cs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  color: light-dark(#1a1a2e, #f0eef5);
+  background: light-dark(#ffffff, #1a1a2e);
+  border: 2px solid light-dark(#1a1a2e, #f0eef5);
+  border-radius: var(--radius-md);
+}
+
+.cs-panel p {
+  margin: 0;
+}
+
+.cs-panel-title {
+  font-weight: 700;
+}
+
+.cs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.cs-input,
+.cs-button {
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  font: inherit;
+}
+
+.cs-hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+@media (min-width: 48rem) {
+  .cs-demo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .cs-options,
+  .cs-hint {
+    grid-column: 1 / -1;
+  }
+}

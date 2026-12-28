@@ -1,0 +1,23 @@
+<div class="fr-demo">
+  <label class="fr-switch">
+    <input type="checkbox" role="switch" class="fr-switch-input" aria-describedby="fr-hint" [formControl]="showAllControl" />
+    <span>Show all focus rings</span>
+  </label>
+  <p id="fr-hint" class="fr-hint">Move through the buttons with the Tab key or use the switch.</p>
+  <div class="fr-panel" [class.fr-panel--all]="showAll()">
+    @for (r of rings; track r.id) {
+      <div class="fr-item">
+        <button type="button" class="fr-btn" [class]="'fr-btn fr-btn--' + r.id">{{ r.label }}</button>
+        <p class="fr-ratio">
+          @if (r.ratio === null) {
+            <span>Contrast depends on the browser</span>
+          } @else if (r.passes) {
+            <strong>{{ r.ratio }}:1</strong> <span><span aria-hidden="true">✓</span> passes 3:1</span>
+          } @else {
+            <strong>{{ r.ratio }}:1</strong> <span><span aria-hidden="true">✗</span> fails 3:1</span>
+          }
+        </p>
+      </div>
+    }
+  </div>
+</div>

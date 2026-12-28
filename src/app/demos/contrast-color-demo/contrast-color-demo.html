@@ -1,0 +1,32 @@
+<div class="cc-demo">
+  <div class="cc-controls">
+    <label class="cc-picker">
+      <span>Background colour</span>
+      <input type="color" class="cc-color" [formControl]="colorControl" />
+      <code>{{ hex() }}</code>
+    </label>
+    <div class="cc-presets" role="group" aria-label="Example colours">
+      @for (p of presets; track p.value) {
+        <button type="button" class="cc-swatch" [style.background-color]="p.value" [attr.aria-label]="p.name" [attr.aria-pressed]="hex() === p.value" (click)="selectPreset(p.value)"></button>
+      }
+    </div>
+  </div>
+  <div class="cc-grid">
+    @for (card of cards(); track card.id) {
+      <div class="cc-col">
+        <div class="cc-col-head">{{ card.title }}</div>
+        <div class="cc-tile" inert [style.background]="hex()" [style.color]="card.fg">Book now</div>
+        <p class="cc-ratio">
+          <strong>{{ card.ratio }}:1</strong>
+          @if (card.passesAa) {
+            <span class="cc-pill cc-pill--ok"><span aria-hidden="true">✓</span> passes AA</span>
+          } @else {
+            <span class="cc-pill cc-pill--fail"><span aria-hidden="true">✗</span> below AA</span>
+          }
+          <span class="cc-muted">{{ card.fgName }}</span>
+        </p>
+        <app-demo-code [tokens]="card.code" />
+      </div>
+    }
+  </div>
+</div>

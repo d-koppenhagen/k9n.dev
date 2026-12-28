@@ -1,0 +1,155 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+.fc-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.fc-hint,
+.fc-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.fc-stage {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  color: #1a1a2e;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.fc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.fc-btn {
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.fc-btn:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+/* The shape comes from the background only. */
+.fc-btn--fill {
+  color: #ffffff;
+  background: #3c3599;
+  border: 0;
+}
+.fc-btn--border {
+  color: #1a1a2e;
+  background: #ffffff;
+  border: 2px solid #1a1a2e;
+}
+.fc-swatch {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  background: #ec0016;
+  border-radius: var(--radius-sm);
+  forced-color-adjust: none;
+}
+/* Approximation: system colors, no background fills, no shadows. */
+.fc-stage--forced {
+  color: CanvasText;
+  background: Canvas;
+  border-color: CanvasText;
+}
+.fc-stage--forced .fc-btn {
+  color: ButtonText;
+  background: Canvas;
+}
+.fc-stage--forced .fc-btn--fill {
+  border: 0;
+}
+.fc-stage--forced .fc-btn--border {
+  border: 2px solid ButtonText;
+}
+/* In the real forced-colors mode the browser already does this, the demo stays operable. */
+@media (forced-colors: active) {
+  .fc-btn:focus-visible {
+    outline-color: Highlight;
+  }
+}
+@media (min-width: 40rem) {
+  .fc-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fc-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.fc-switch-input {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  background: var(--color-text-muted);
+  border-radius: 999px;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--transition-fast);
+}
+.fc-switch-input::before {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--color-background-primary);
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+}
+.fc-switch-input:checked {
+  background: var(--color-accent);
+}
+.fc-switch-input:checked::before {
+  transform: translateX(1.25rem);
+}
+.fc-switch-input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-switch-input,
+  .fc-switch-input::before {
+    transition: none;
+  }
+}
+
+/* Forced colours: the track and the thumb are backgrounds, so draw them with system colours. */
+@media (forced-colors: active) {
+  .fc-switch-input {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid ButtonText;
+  }
+  .fc-switch-input::before {
+    background: ButtonText;
+  }
+  .fc-switch-input:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .fc-switch-input:checked::before {
+    background: HighlightText;
+  }
+}

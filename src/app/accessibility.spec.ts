@@ -359,4 +359,45 @@ describe('Accessibility Tests', () => {
       await expectNoA11yViolations(fixture.nativeElement);
     });
   });
+  describe('axe-core automated checks - demo components', () => {
+    const demos: { name: string; props: Record<string, string>; children?: ContentNode[] }[] = [
+      { name: 'ColorSchemeDemo', props: {} },
+      { name: 'ContrastColorDemo', props: {} },
+      { name: 'ColorMixDemo', props: {} },
+      { name: 'FocusRingDemo', props: {} },
+      { name: 'StarRatingDemo', props: {} },
+      { name: 'TextScaleDemo', props: {} },
+      { name: 'PreferenceProbe', props: {} },
+      { name: 'ReducedMotionDemo', props: {} },
+      { name: 'ContrastPreferenceDemo', props: {} },
+      { name: 'ForcedColorsDemo', props: {} },
+      { name: 'TextReflowDemo', props: {} },
+      {
+        name: 'FutureFeature',
+        props: { title: 'contrast-color()', status: 'baseline', href: 'https://developer.mozilla.org/' },
+        children: [{ type: 'html', html: '<p>Text with <a href="https://example.com/">a link</a>.</p>' }],
+      },
+    ];
+
+    for (const theme of ['light', 'dark']) {
+      for (const demo of demos) {
+        it(`should have no WCAG AA violations in ${demo.name} (${theme})`, async () => {
+          document.documentElement.dataset['theme'] = theme;
+          try {
+            const nodes: ContentNode[] = [
+              { type: 'component', component: demo.name, props: demo.props, children: demo.children ?? [] },
+            ];
+            await TestBed.configureTestingModule({ imports: [ContentRenderer] }).compileComponents();
+            const fixture = TestBed.createComponent(ContentRenderer);
+            fixture.componentRef.setInput('nodes', nodes);
+            fixture.detectChanges();
+            expect(fixture.nativeElement.querySelector('[lang]')).not.toBeNull();
+            await expectNoA11yViolations(fixture.nativeElement);
+          } finally {
+            delete document.documentElement.dataset['theme'];
+          }
+        });
+      }
+    }
+  });
 });

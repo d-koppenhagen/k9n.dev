@@ -1,0 +1,25 @@
+<div class="tr-demo">
+  <div class="tr-field">
+    <label for="tr-zoom" class="tr-label">Simulated text zoom</label>
+    <input id="tr-zoom" class="tr-range" type="range" min="100" max="200" step="10" [formControl]="zoomControl" [attr.aria-valuetext]="zoom() + ' %'" aria-describedby="tr-status" />
+    <output class="tr-value" for="tr-zoom" aria-live="off">{{ zoom() }} %</output>
+  </div>
+  <div class="tr-cards" [style.font-size.%]="zoom()">
+    <section class="tr-card tr-card--fixed" aria-labelledby="tr-fixed-title">
+      <h4 id="tr-fixed-title" class="tr-card-title">Fixed height</h4>
+      <p class="tr-card-text">Your ticket is valid on all trains of the day. When the text gets larger, it needs more space.</p>
+    </section>
+    <section class="tr-card tr-card--flexible" aria-labelledby="tr-flex-title">
+      <h4 id="tr-flex-title" class="tr-card-title">Flexible height</h4>
+      <p class="tr-card-text">Your ticket is valid on all trains of the day. When the text gets larger, it needs more space.</p>
+    </section>
+  </div>
+  <p id="tr-status" class="tr-status">
+    @if (fixedCutsOff()) {
+      <span class="tr-icon" aria-hidden="true">✗</span>{{ cutOffStatus }}
+    } @else {
+      <span class="tr-icon" aria-hidden="true">✓</span>{{ visibleStatus }}
+    }
+  </p>
+  <app-demo-code [tokens]="codeTokens" />
+</div>

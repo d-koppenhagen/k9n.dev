@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+}
+
+.future-feature {
+  --ff-accent: var(--color-accent);
+  padding: var(--space-md);
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--ff-accent) 8%, var(--color-surface));
+  border: 1px dashed color-mix(in srgb, var(--ff-accent) 60%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.future-feature--progress {
+  --ff-accent: var(--color-upcoming-text);
+}
+
+/* Stable features get a solid border instead of a dashed one. */
+.future-feature--baseline {
+  --ff-accent: var(--color-status-active);
+  border-style: solid;
+}
+
+.future-feature__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-block-end: var(--space-sm);
+}
+
+.future-feature__title {
+  font-size: var(--font-size-sm);
+  color: var(--ff-accent);
+}
+
+.future-feature__badge {
+  margin-inline-start: auto;
+  padding: 0.125rem var(--space-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ff-accent);
+  border: 1px solid color-mix(in srgb, var(--ff-accent) 50%, transparent);
+  border-radius: 999px;
+}
+
+.future-feature__body {
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.future-feature__body :is(p, ul, ol) {
+  margin-block: 0;
+}
+
+.future-feature__body :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-block-start: var(--space-sm);
+}
+
+.future-feature__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  margin-block-start: var(--space-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--ff-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--transition-fast);
+}
+
+.future-feature__link:hover {
+  background: color-mix(in srgb, var(--ff-accent) 12%, transparent);
+}
+
+.future-feature__link:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.future-feature__link-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}

@@ -1,0 +1,52 @@
+<div class="rm-demo">
+  <div class="rm-controls">
+    <button type="button" class="rm-button" (click)="toggleAnimation()">
+      <svg
+        class="rm-button-icon"
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+      >
+        @if (playing()) {
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        } @else {
+          <path
+            d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"
+          />
+        }
+      </svg>
+      {{ toggleLabel() }}
+    </button>
+    <label class="rm-switch">
+      <input
+        #motionSwitch
+        type="checkbox"
+        role="switch"
+        class="rm-switch-input"
+        aria-describedby="rm-hint"
+        [formControl]="reducedControl"
+        (change)="announceMotion(motionSwitch.checked)"
+      />
+      <span>Simulate reduced motion</span>
+    </label>
+  </div>
+  <p id="rm-hint" class="rm-hint">
+    The switch simulates the setting. Its start value is the real setting of your device.
+  </p>
+  <div class="rm-lanes" [class.rm-lanes--playing]="playing()" [class.rm-lanes--reduced]="reduced()">
+    <div class="rm-lane">
+      <p class="rm-lane-title">Ignores the preference</p>
+      <div class="rm-track" aria-hidden="true"><span class="rm-box rm-box--ignores"></span></div>
+    </div>
+    <div class="rm-lane">
+      <p class="rm-lane-title">Respects the preference</p>
+      <div class="rm-track" aria-hidden="true"><span class="rm-box rm-box--respects"></span></div>
+    </div>
+  </div>
+  <p class="rm-status">
+    {{ statusText() }}
+  </p>
+  <app-demo-code [tokens]="codeTokens" />
+</div>

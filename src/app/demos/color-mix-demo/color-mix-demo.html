@@ -1,0 +1,37 @@
+<div class="cm-demo">
+  <div class="cm-controls">
+    <label class="cm-picker">
+      <span>Brand colour</span>
+      <input type="color" class="cm-color" [formControl]="brandControl" />
+      <code>{{ brand() }}</code>
+    </label>
+    <div class="cm-presets" role="group" aria-label="Example colours">
+      @for (p of presets; track p.value) {
+        <button type="button" class="cm-swatch" [style.background-color]="p.value" [attr.aria-label]="p.name" [attr.aria-pressed]="brand() === p.value" (click)="selectPreset(p.value)"></button>
+      }
+    </div>
+    <label class="cm-slider">
+      <span>Darkening of the dark variant</span>
+      <input type="range" min="0" max="60" step="5" [formControl]="darkenControl" />
+      <code>{{ darken() }} %</code>
+    </label>
+  </div>
+  <div class="cm-grid">
+    @for (card of cards(); track card.id) {
+      <div class="cm-col">
+        <div class="cm-col-head">{{ card.title }}</div>
+        <div class="cm-tile" inert [style.color-scheme]="card.scheme" [style.background]="card.bg" [style.color]="card.fg">Book now</div>
+        <p class="cm-ratio">
+          <strong>{{ card.ratio }}:1</strong>
+          @if (card.passesAa) {
+            <span class="cm-pill cm-pill--ok"><span aria-hidden="true">✓</span> passes AA</span>
+          } @else {
+            <span class="cm-pill cm-pill--fail"><span aria-hidden="true">✗</span> below AA</span>
+          }
+          <span class="cm-muted">{{ card.fgName }}</span>
+        </p>
+      </div>
+    }
+  </div>
+  <app-demo-code [tokens]="codeTokens()" />
+</div>

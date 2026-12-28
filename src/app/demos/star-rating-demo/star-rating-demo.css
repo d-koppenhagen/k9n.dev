@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+
+.sr-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.sr-slider {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-weight: 600;
+}
+
+.sr-slider input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The panel is an illustration with its own colors in both themes, so the shown ratios stay valid. */
+.sr-panel {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  color: #1a1a2e;
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.sr-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.sr-title,
+.sr-ratio {
+  margin: 0;
+}
+
+.sr-title {
+  font-weight: 700;
+}
+
+.sr-stars {
+  font-size: var(--font-size-xl);
+  line-height: 1;
+  letter-spacing: 0.1em;
+}
+
+.sr-star--filled {
+  color: var(--star-filled);
+}
+
+.sr-star--empty {
+  color: var(--star-empty);
+}
+
+@media (min-width: 48rem) {
+  .sr-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sr-ratio [aria-hidden="true"] {
+  margin-inline-end: 0.25em;
+}

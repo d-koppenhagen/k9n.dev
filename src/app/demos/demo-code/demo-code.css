@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.demo-code {
+  margin: 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  font-family: 'Fira Code', 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  background: var(--color-code-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  white-space: pre;
+}
+
+.demo-code:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.tok--at,
+.tok--sel,
+.tok--prop,
+.tok--fn {
+  color: var(--color-accent);
+}
+
+.tok--at,
+.tok--sel,
+.tok--fn {
+  font-weight: 600;
+}
+
+.tok--num {
+  color: var(--color-upcoming-text);
+}
+
+.tok--kw {
+  color: var(--color-status-active);
+}
+
+.tok--cmt {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}

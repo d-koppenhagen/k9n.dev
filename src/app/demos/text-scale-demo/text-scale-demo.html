@@ -1,0 +1,57 @@
+<div class="ts-demo">
+  <div class="ts-device" role="group" [attr.aria-label]="deviceLabel()">
+    <div class="ts-screen">
+      <div class="ts-island" aria-hidden="true"></div>
+      <div class="ts-status" aria-hidden="true">
+        <span>9:41</span>
+        <span class="ts-status-icons"><i class="ts-signal"></i><i class="ts-battery"></i></span>
+      </div>
+
+      <!-- Native title bar: always follows the OS font size -->
+      <div class="ts-native ts-navbar" [style.font-size.rem]="nativeRoot()" aria-hidden="true">
+        <span class="ts-back">‹</span>
+        <span>Tickets</span>
+        <span class="ts-back ts-ghost">‹</span>
+      </div>
+
+      <!-- Web content: sized in em from the simulated root -->
+      <div class="ts-app" [style.font-size.rem]="effectiveRoot()">
+        <div class="tk-head">My ticket</div>
+        <div class="tk-route">Hamburg → Berlin</div>
+        <div class="tk-meta">ICE 1234 · Platform 7 · 14:32</div>
+        <div class="tk-btn">Show ticket</div>
+        <div class="tk-meta">Seat 42 · Car 9</div>
+        <span class="ts-badge" aria-hidden="true">Webview</span>
+      </div>
+
+      <!-- Native tab bar -->
+      <div class="ts-native ts-tabbar" [style.font-size.rem]="nativeRoot()" aria-hidden="true">
+        @for (tab of tabs; track $index) {
+          <span class="ts-tab"><i class="ts-tab-dot"></i>{{ tab }}</span>
+        }
+      </div>
+      <div class="ts-home" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="ts-side">
+    <div class="ts-controls">
+      <label class="ts-switch">
+        <input type="checkbox" role="switch" class="ts-switch-input" #scaleSwitch [formControl]="enabledControl" (change)="announceOutcome(scaleSwitch.checked)" />
+        <span>With <code>&lt;meta name="text-scale" content="scale"&gt;</code></span>
+      </label>
+
+      <div class="ts-stepper" role="group" aria-label="Operating system font size">
+        <button type="button" class="ts-step" aria-label="Decrease font size" [disabled]="scale() <= min" (click)="smaller()">−</button>
+        <output class="ts-value" aria-live="off">{{ scale() }} %</output>
+        <button type="button" class="ts-step" aria-label="Increase font size" [disabled]="scale() >= max" (click)="larger()">+</button>
+      </div>
+    </div>
+
+    @if (enabled()) {
+      <p class="ts-status-text">✅ Browser follows the OS: text <strong>{{ scale() }} %</strong></p>
+    } @else {
+      <p class="ts-status-text">❌ Browser ignores the OS: text stays at <strong>100 %</strong></p>
+    }
+  </div>
+</div>

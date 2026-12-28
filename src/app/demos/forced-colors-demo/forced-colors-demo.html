@@ -1,0 +1,31 @@
+<div class="fc-demo">
+  <label class="fc-switch">
+    <input
+      #forcedSwitch
+      type="checkbox"
+      role="switch"
+      class="fc-switch-input"
+      aria-describedby="fc-hint"
+      [formControl]="forcedControl"
+      (change)="announceForcedColors(forcedSwitch.checked)"
+    />
+    <span>Simulate forced colours (approximation)</span>
+  </label>
+  <p id="fc-hint" class="fc-hint">Only an approximation: the real mode comes from the operating system. Its start value is the real setting of your device.</p>
+  <div class="fc-stage" [class.fc-stage--forced]="forced()">
+    <div class="fc-item">
+      <button type="button" class="fc-btn fc-btn--fill">Background only</button>
+    </div>
+    <div class="fc-item">
+      <button type="button" class="fc-btn fc-btn--border">With border</button>
+    </div>
+    <div class="fc-item">
+      <span class="fc-swatch" role="img" aria-label="Brand colour"></span>
+      <span>Colour swatch with forced-color-adjust: none</span>
+    </div>
+  </div>
+  <p class="fc-status">
+    {{ statusText() }}
+  </p>
+  <app-demo-code [tokens]="codeTokens" />
+</div>

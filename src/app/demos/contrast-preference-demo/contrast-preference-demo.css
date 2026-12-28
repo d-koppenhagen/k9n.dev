@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  margin-block: var(--space-lg);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+}
+.cp-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+.cp-hint,
+.cp-status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+/* The card keeps its own colors in both themes, so the shown difference stays visible. */
+.cp-card {
+  padding: var(--space-md);
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+}
+.cp-card p {
+  margin: 0;
+}
+.cp-card-title {
+  font-weight: 700;
+}
+.cp-card--more {
+  color: #000000;
+  border: 2px solid #000000;
+}
+.cp-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-switch-input {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.5rem;
+  margin: 0;
+  background: var(--color-text-muted);
+  border-radius: 999px;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--transition-fast);
+}
+.cp-switch-input::before {
+  content: '';
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--color-background-primary);
+  border-radius: 50%;
+  transition: transform var(--transition-fast);
+}
+.cp-switch-input:checked {
+  background: var(--color-accent);
+}
+.cp-switch-input:checked::before {
+  transform: translateX(1.25rem);
+}
+.cp-switch-input:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-switch-input,
+  .cp-switch-input::before {
+    transition: none;
+  }
+}
+
+/* Forced colours: the track and the thumb are backgrounds, so draw them with system colours. */
+@media (forced-colors: active) {
+  .cp-switch-input {
+    forced-color-adjust: none;
+    background: Canvas;
+    border: 1px solid ButtonText;
+  }
+  .cp-switch-input::before {
+    background: ButtonText;
+  }
+  .cp-switch-input:checked {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .cp-switch-input:checked::before {
+    background: HighlightText;
+  }
+}
