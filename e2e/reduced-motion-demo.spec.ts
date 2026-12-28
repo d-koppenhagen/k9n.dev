@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 const POST = 'src/content/blog/2027-01-user-preferences-css/README.mdx';
 const isPublished = /^published:\s*true\s*$/m.test(readFileSync(POST, 'utf8'));
