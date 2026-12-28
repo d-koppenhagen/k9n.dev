@@ -1,11 +1,11 @@
 <div class="cc-demo">
   <div class="cc-controls">
     <label class="cc-picker">
-      <span>Background colour</span>
+      <span>Background color</span>
       <input type="color" class="cc-color" [formControl]="colorControl" />
       <code>{{ hex() }}</code>
     </label>
-    <div class="cc-presets" role="group" aria-label="Example colours">
+    <div class="cc-presets" role="group" aria-label="Example colors">
       @for (p of presets; track p.value) {
         <button type="button" class="cc-swatch" [style.background-color]="p.value" [attr.aria-label]="p.name" [attr.aria-pressed]="hex() === p.value" (click)="selectPreset(p.value)"></button>
       }

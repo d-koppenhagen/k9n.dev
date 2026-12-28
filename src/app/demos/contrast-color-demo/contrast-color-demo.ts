@@ -56,7 +56,7 @@ export class ContrastColorDemo {
     return [
       {
         id: 'fixed',
-        title: 'Fixed text colour',
+        title: 'Fixed text color',
         fg: '#ffffff',
         fgName: 'white (fixed)',
         ratio: formatRatio(fixedRatio),
@@ -91,7 +91,7 @@ export class ContrastColorDemo {
     return this.cards().map((card) => card.passesAa).join();
   }
 
-  /** The colour picker fires continuously, so announce only when a card flips between passing and failing AA. */
+  /** The color picker fires continuously, so announce only when a card flips between passing and failing AA. */
   private announceOutcomeChange(): void {
     const outcome = this.outcome();
     if (outcome === this.announcedOutcome) return;

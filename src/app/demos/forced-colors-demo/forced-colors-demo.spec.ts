@@ -21,7 +21,7 @@ describe('ForcedColorsDemo', () => {
     el.querySelector<HTMLInputElement>('input[role="switch"]')!.click();
     fixture.detectChanges();
     expect(stage.classList.contains('fc-stage--forced')).toBe(true);
-    expect(el.querySelector('.fc-status')?.textContent).toContain('Forced colours');
+    expect(el.querySelector('.fc-status')?.textContent).toContain('Forced colors');
   });
   it('should not contain a step navigation', () => {
     expect(create().el.querySelector('[role="tab"]')).toBeNull();
@@ -38,6 +38,6 @@ describe('ForcedColorsDemo', () => {
     toggle.click();
     fixture.detectChanges();
     expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith(expect.stringContaining('Forced colours'), { element: el });
+    expect(announce).toHaveBeenCalledWith(expect.stringContaining('Forced colors'), { element: el });
   });
 });
