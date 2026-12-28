@@ -35,6 +35,60 @@
         <note priority="1" from="description">Default page loaded announcement</note>
         <note priority="1" from="meaning">route announcement</note>
       </trans-unit>
+      <trans-unit id="comments.heading" datatype="html">
+        <source> Kommentare </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.html</context>
+          <context context-type="linenumber">4,7</context>
+        </context-group>
+        <note priority="1" from="description">Comments heading</note>
+        <note priority="1" from="meaning">section title</note>
+      </trans-unit>
+      <trans-unit id="comments.error" datatype="html">
+        <source> Die Kommentare konnten nicht geladen werden. Bitte versuche es später noch einmal. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.html</context>
+          <context context-type="linenumber">11,14</context>
+        </context-group>
+        <note priority="1" from="description">Comments failed to load</note>
+        <note priority="1" from="meaning">error message</note>
+      </trans-unit>
+      <trans-unit id="comments.hint" datatype="html">
+        <source> Die Kommentare liegen in GitHub Discussions und werden über giscus eingebunden. Beim Laden werden Daten an giscus.app und GitHub übertragen. Zum Kommentieren brauchst du ein GitHub-Konto. </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.html</context>
+          <context context-type="linenumber">15,18</context>
+        </context-group>
+        <note priority="1" from="description">Comments load third party content</note>
+        <note priority="1" from="meaning">privacy hint</note>
+      </trans-unit>
+      <trans-unit id="comments.load" datatype="html">
+        <source> Kommentare laden </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.html</context>
+          <context context-type="linenumber">19,24</context>
+        </context-group>
+        <note priority="1" from="description">Load comments</note>
+        <note priority="1" from="meaning">button label</note>
+      </trans-unit>
+      <trans-unit id="comments.announce.loaded" datatype="html">
+        <source>Kommentare geladen.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+        <note priority="1" from="description">Comments finished loading</note>
+        <note priority="1" from="meaning">status message</note>
+      </trans-unit>
+      <trans-unit id="comments.announce.failed" datatype="html">
+        <source>Kommentare konnten nicht geladen werden.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/comments/comments.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+        <note priority="1" from="description">Comments failed to load</note>
+        <note priority="1" from="meaning">status message</note>
+      </trans-unit>
       <trans-unit id="contentCard.opensInNewTab.hint" datatype="html">
         <source>öffnet in einem neuen Tab</source>
         <context-group purpose="location">
@@ -695,7 +749,7 @@
         <source> Beitrag nicht gefunden </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">77,81</context>
+          <context context-type="linenumber">80,84</context>
         </context-group>
         <note priority="1" from="description">Blog post not found title</note>
         <note priority="1" from="meaning">not found title</note>
@@ -704,7 +758,7 @@
         <source> Der gesuchte Blogbeitrag existiert nicht oder wurde entfernt. </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">83,88</context>
+          <context context-type="linenumber">86,91</context>
         </context-group>
         <note priority="1" from="description">Blog post not found message</note>
         <note priority="1" from="meaning">not found message</note>
@@ -713,7 +767,7 @@
         <source>← Zurück zum Blog</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.html</context>
-          <context context-type="linenumber">89,93</context>
+          <context context-type="linenumber">92,96</context>
         </context-group>
         <note priority="1" from="description">Back to blog link</note>
         <note priority="1" from="meaning">not found link</note>
@@ -722,14 +776,14 @@
         <source>Schlagwörter</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.ts</context>
-          <context context-type="linenumber">42</context>
+          <context context-type="linenumber">43</context>
         </context-group>
       </trans-unit>
       <trans-unit id="page.blogDetail.keyword.ariaLabel" datatype="html">
         <source>Beiträge filtern nach: </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/pages/blog/blog-detail-page.ts</context>
-          <context context-type="linenumber">43</context>
+          <context context-type="linenumber">44</context>
         </context-group>
         <note priority="1" from="description">Filter blog posts by tag</note>
         <note priority="1" from="meaning">aria label</note>
@@ -1390,6 +1444,24 @@
           <context context-type="linenumber">102,121</context>
         </context-group>
         <note priority="1" from="description">Google Analytics text</note>
+        <note priority="1" from="meaning">legal text</note>
+      </trans-unit>
+      <trans-unit id="page.imprint.comments.heading" datatype="html">
+        <source>Kommentare (giscus / GitHub)</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/imprint/imprint-page.html</context>
+          <context context-type="linenumber">128,130</context>
+        </context-group>
+        <note priority="1" from="description">Comments heading</note>
+        <note priority="1" from="meaning">section title</note>
+      </trans-unit>
+      <trans-unit id="page.imprint.comments.text" datatype="html">
+        <source> Unter den Blogbeiträgen können Sie Kommentare lesen und schreiben. Dafür nutzen wir giscus (giscus.app), das die Kommentare in GitHub Discussions dieses Repositories speichert. giscus und GitHub werden erst geladen, wenn Sie auf „Kommentare laden“ klicken. Erst dann werden Daten, darunter Ihre IP-Adresse, an giscus.app und an GitHub (GitHub Inc., USA) übertragen. Zum Schreiben melden Sie sich mit Ihrem GitHub-Konto an. Ihre Kommentare und Ihr GitHub-Benutzername sind dann öffentlich sichtbar und werden von GitHub gespeichert. Weitere Informationen finden Sie in der Datenschutzerklärung von GitHub und in der von giscus (github.com/giscus/giscus). </source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/pages/imprint/imprint-page.html</context>
+          <context context-type="linenumber">131,140</context>
+        </context-group>
+        <note priority="1" from="description">Comments privacy text</note>
         <note priority="1" from="meaning">legal text</note>
       </trans-unit>
       <trans-unit id="page.notFound.message" datatype="html">

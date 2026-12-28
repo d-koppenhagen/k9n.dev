@@ -1,0 +1,34 @@
+@if (configured) {
+  <section class="comments" aria-labelledby="comments-heading" [attr.aria-busy]="busy()">
+    <h2 id="comments-heading" class="comments__title" i18n="section title|Comments heading@@comments.heading">
+      Kommentare
+    </h2>
+
+    @if (state() === 'idle' || state() === 'error') {
+      <div class="comments__consent">
+        @if (state() === 'error') {
+          <p class="comments__error" i18n="error message|Comments failed to load@@comments.error">
+            Die Kommentare konnten nicht geladen werden. Bitte versuche es später noch einmal.
+          </p>
+        }
+        <p class="comments__hint" i18n="privacy hint|Comments load third party content@@comments.hint">
+          Die Kommentare liegen in GitHub Discussions und werden über giscus eingebunden. Beim Laden werden Daten
+          an giscus.app und GitHub übertragen. Zum Kommentieren brauchst du ein GitHub-Konto.
+        </p>
+        <button type="button" class="comments__button" (click)="loadComments()" i18n="button label|Load comments@@comments.load">
+          Kommentare laden
+        </button>
+      </div>
+    }
+
+    @if (state() === 'loading') {
+      <div class="comments__skeleton" aria-hidden="true">
+        <span class="comments__skeleton-line comments__skeleton-line--wide"></span>
+        <span class="comments__skeleton-line"></span>
+        <span class="comments__skeleton-line comments__skeleton-line--short"></span>
+      </div>
+    }
+
+    <div #container class="comments__container" [hidden]="state() !== 'ready'"></div>
+  </section>
+}

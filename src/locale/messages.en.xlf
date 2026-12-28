@@ -750,6 +750,38 @@
         <source>Bild vergrößern: </source>
         <target>Enlarge image: </target>
       </trans-unit>
+      <trans-unit id="comments.heading" datatype="html">
+        <source> Kommentare </source>
+        <target> Comments </target>
+      </trans-unit>
+      <trans-unit id="comments.error" datatype="html">
+        <source> Die Kommentare konnten nicht geladen werden. Bitte versuche es später noch einmal. </source>
+        <target> The comments could not be loaded. Please try again later. </target>
+      </trans-unit>
+      <trans-unit id="comments.hint" datatype="html">
+        <source> Die Kommentare liegen in GitHub Discussions und werden über giscus eingebunden. Beim Laden werden Daten an giscus.app und GitHub übertragen. Zum Kommentieren brauchst du ein GitHub-Konto. </source>
+        <target> Comments are stored in GitHub Discussions and embedded via giscus. Loading them transfers data to giscus.app and GitHub. You need a GitHub account to comment. </target>
+      </trans-unit>
+      <trans-unit id="comments.load" datatype="html">
+        <source> Kommentare laden </source>
+        <target> Load comments </target>
+      </trans-unit>
+      <trans-unit id="comments.announce.loaded" datatype="html">
+        <source>Kommentare geladen.</source>
+        <target>Comments loaded.</target>
+      </trans-unit>
+      <trans-unit id="comments.announce.failed" datatype="html">
+        <source>Kommentare konnten nicht geladen werden.</source>
+        <target>Comments could not be loaded.</target>
+      </trans-unit>
+      <trans-unit id="page.imprint.comments.heading" datatype="html">
+        <source>Kommentare (giscus / GitHub)</source>
+        <target>Comments (giscus / GitHub)</target>
+      </trans-unit>
+      <trans-unit id="page.imprint.comments.text" datatype="html">
+        <source> Unter den Blogbeiträgen können Sie Kommentare lesen und schreiben. Dafür nutzen wir giscus (giscus.app), das die Kommentare in GitHub Discussions dieses Repositories speichert. giscus und GitHub werden erst geladen, wenn Sie auf „Kommentare laden“ klicken. Erst dann werden Daten, darunter Ihre IP-Adresse, an giscus.app und an GitHub (GitHub Inc., USA) übertragen. Zum Schreiben melden Sie sich mit Ihrem GitHub-Konto an. Ihre Kommentare und Ihr GitHub-Benutzername sind dann öffentlich sichtbar und werden von GitHub gespeichert. Weitere Informationen finden Sie in der Datenschutzerklärung von GitHub und in der von giscus (github.com/giscus/giscus). </source>
+        <target> You can read and write comments below the blog posts. For this we use giscus (giscus.app), which stores the comments in GitHub Discussions of this repository. giscus and GitHub are only loaded when you click "Load comments". Only then is data, including your IP address, transmitted to giscus.app and to GitHub (GitHub Inc., USA). To write a comment, you sign in with your GitHub account. Your comments and your GitHub username are then publicly visible and stored by GitHub. For more information, see the privacy policies of GitHub and of giscus (github.com/giscus/giscus). </target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

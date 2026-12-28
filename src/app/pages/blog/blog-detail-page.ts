@@ -7,6 +7,7 @@ import { MarkdownContent } from '../../components/markdown-content/markdown-cont
 import { TableOfContents } from '../../components/table-of-contents/table-of-contents';
 import { SeriesNavigation } from '../../components/series-navigation/series-navigation';
 import { PublishedAtBanner } from '../../components/published-at-banner/published-at-banner';
+import { Comments } from '../../components/comments/comments';
 import { KeywordLinkOptions } from '../../components/keyword-link/keyword-link';
 import { Keywords } from '../../components/keywords/keywords';
 import { ArticleDetailLayout } from '../../layouts/article-detail-layout/article-detail-layout';
@@ -19,7 +20,7 @@ import { AUTHOR } from '../../../data/author';
 @Component({
   selector: 'app-blog-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarkdownContent, TableOfContents, SeriesNavigation, PublishedAtBanner, ArticleDetailLayout, RouterLink, DatePipe, Keywords],
+  imports: [MarkdownContent, TableOfContents, SeriesNavigation, PublishedAtBanner, ArticleDetailLayout, RouterLink, DatePipe, Keywords, Comments],
   templateUrl: './blog-detail-page.html',
   styleUrl: './blog-detail-page.css',
 })
