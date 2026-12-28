@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Announcer } from '../../services/announcer/announcer';
 import { DemoCode } from '../demo-code/demo-code';
-import { highlightCss } from '../demo-code/highlight-css';
 import { mediaQuerySignal } from '../media-query/media-query';
 const CODE = `@media (forced-colors: active) {
   .button {
@@ -33,7 +32,7 @@ export class ForcedColorsDemo {
   protected readonly forcedControl = new FormControl(false, { nonNullable: true });
   protected readonly forced = toSignal(this.forcedControl.valueChanges, { initialValue: false });
   protected readonly statusText = computed(() => (this.forced() ? FORCED_STATUS : NORMAL_STATUS));
-  protected readonly codeTokens = highlightCss(CODE);
+  protected readonly code = CODE;
   constructor() {
     // The real preference sets the start value of the simulation switch.
     effect(() => {

@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Announcer } from '../../services/announcer/announcer';
 import { DemoCode } from '../demo-code/demo-code';
-import { highlightCss } from '../demo-code/highlight-css';
 /** Zoom in percent from which the fixed card cuts text off (approximation for the demo texts). */
 const CUT_OFF_ZOOM = 110;
 const CODE = `/* Don't: content is cut off when text grows */
@@ -28,7 +27,7 @@ export class TextReflowDemo {
   protected readonly zoom = toSignal(this.zoomControl.valueChanges, { initialValue: 100 });
   /** Zoom from 110 % on is where the fixed card cuts text off (approximation for the demo texts). */
   protected readonly fixedCutsOff = computed(() => this.zoom() >= CUT_OFF_ZOOM);
-  protected readonly codeTokens = highlightCss(CODE);
+  protected readonly code = CODE;
 
   constructor() {
     // The slider announces its value itself. Only crossing the cut-off threshold needs a message.

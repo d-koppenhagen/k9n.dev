@@ -35,7 +35,7 @@ describe('ReducedMotionDemo', () => {
   });
   it('should show the @media pattern and no step navigation', () => {
     const { el } = create();
-    expect(el.querySelector('pre')?.textContent).toContain('prefers-reduced-motion: no-preference');
+    expect(el.querySelector('pre')?.textContent).toContain('prefers-reduced-motion: reduce');
     expect(el.querySelector('[role="tab"]')).toBeNull();
   });
   it('should mark the demo root as English', () => {

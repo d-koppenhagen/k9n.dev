@@ -1,50 +1,43 @@
 import { TestBed } from '@angular/core/testing';
 import { DemoCode } from './demo-code';
-import { highlightCss } from './highlight-css';
-
-describe('highlightCss', () => {
-  it('should split a declaration into property, function, color and plain tokens', () => {
-    const tokens = highlightCss('color: contrast-color(#ffd800);');
-    expect(tokens.map((t) => [t.kind, t.text])).toEqual([
-      ['prop', 'color'],
-      ['plain', ': '],
-      ['fn', 'contrast-color'],
-      ['plain', '('],
-      ['num', '#ffd800'],
-      ['plain', ');'],
-    ]);
-  });
-
-  it('should recognise at-rules and selectors and keep all text', () => {
-    const code = '@media (prefers-contrast: more) {\n  :root { --border: 2px solid #000; }\n}';
-    const tokens = highlightCss(code);
-    expect(tokens[0]).toEqual({ text: '@media', kind: 'at' });
-    expect(tokens.find((t) => t.kind === 'sel')?.text).toBe(':root');
-    expect(tokens.map((t) => t.text).join('')).toBe(code);
-  });
-
-  it('should treat <placeholders> as comments', () => {
-    expect(highlightCss('<background>')).toEqual([{ text: '<background>', kind: 'cmt' }]);
-  });
-});
 
 describe('DemoCode', () => {
-  it('should render tokens as text and never as HTML', () => {
+  async function create(code: string) {
     const fixture = TestBed.createComponent(DemoCode);
-    fixture.componentRef.setInput('tokens', [
-      { text: '<img src=x onerror=alert(1)>', kind: 'cmt' },
-      { text: ' ok', kind: 'plain' },
-    ]);
+    fixture.componentRef.setInput('code', code);
     fixture.detectChanges();
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('img')).toBeNull();
-    expect(host.querySelector('pre')?.textContent).toBe('<img src=x onerror=alert(1)> ok');
-    expect(host.querySelectorAll('.tok--cmt')).toHaveLength(1);
+    return { fixture, el: fixture.nativeElement as HTMLElement };
+  }
+
+  it('should show the code as plain text before highlighting, in a focusable block', async () => {
+    const { el } = await create('color: red;\nbackground: blue;');
+    const pre = el.querySelector('pre')!;
+    expect(pre.classList.contains('shiki')).toBe(true);
+    expect(pre.getAttribute('tabindex')).toBe('0');
+    expect(pre.textContent).toBe('color: red;\nbackground: blue;');
   });
-  it('should mark the demo root as English', () => {
-    const fixture = TestBed.createComponent(DemoCode);
-    fixture.componentRef.setInput('tokens', []);
+
+  it('should highlight with the shiki theme of the Markdown fences and keep the text', async () => {
+    const code = '@media (forced-colors: active) {\n  .a { color: red; }\n}';
+    const { fixture, el } = await create(code);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('pre')?.style.backgroundColor).not.toBe('');
+    });
+    const pre = el.querySelector('pre')!;
+    expect(el.querySelectorAll('.line')).toHaveLength(3);
+    expect(pre.textContent).toBe(code);
+    expect(el.querySelector<HTMLElement>('.line span')?.style.color).not.toBe('');
+  });
+
+  it('should update the highlighted code when the input changes', async () => {
+    const { fixture, el } = await create('color: red;');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(el.querySelector('pre')?.style.backgroundColor).not.toBe('');
+    });
+    fixture.componentRef.setInput('code', 'color: blue;');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).getAttribute('lang')).toBe('en');
+    expect(el.querySelector('pre')?.textContent).toBe('color: blue;');
   });
 });

@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { contrastRatio, formatRatio, mixWithBlack, pickBW } from '../contrast-color-demo/contrast-utils';
 import { DemoCode } from '../demo-code/demo-code';
-import { highlightCss } from '../demo-code/highlight-css';
 
 interface Preset {
   name: string;
@@ -72,10 +71,9 @@ export class ColorMixDemo {
     });
   });
 
-  protected readonly codeTokens = computed(() =>
-    highlightCss(
+  protected readonly code = computed(
+    () =>
       `--dark: color-mix(\n  in oklab, ${this.brand()} ${100 - this.darken()}%, black\n);\nbackground: light-dark(${this.brand()}, var(--dark));\ncolor: contrast-color(<background>);`,
-    ),
   );
 
   constructor() {

@@ -21,22 +21,37 @@ keywords:
   - dark mode
 language: en
 ---
-People do not look at your website the same way you do. Some have set their phone to a larger system font. Some get dizzy from parallax effects. Some use dark mode all day, and some switch on a high contrast theme because thin grey text is simply unreadable for them. All of these people have already told their device what they need. The question is whether your CSS listens.
 
-Modern CSS makes listening easy. This post goes through the visual side of accessibility step by step: motion, light and dark themes, readable colours, contrast beyond text, the difference between a wish and a command, and text size. Every topic has a small interactive demo right where you need it, so you can try each feature while you read.
+People might not look at your website the same way you do.
+Some have set their phone to a larger system font.
+Some get dizzy from parallax effects.
+Some use dark mode all day, and some switch on a high contrast theme because thin grey text is simply unreadable for them.
+All of these people have already told their device what they prefer.
+The question is whether your CSS listens.
+
+Modern CSS makes listening easy.
+This post goes through the visual side of accessibility step by step:
+motion, light and dark themes, readable colors, contrast beyond text, the difference between a wish and a command, and text size.
+Every topic has a small interactive demo right where you need it, so you can try each feature while you read.
 
 ## How CSS hears your users
 
-Operating systems and browsers have settings for motion, colour scheme, contrast and more. CSS can read many of them through **media queries**. They all work the same way: the user states a preference, the browser exposes it, and your stylesheet decides how to respond.
+Operating systems and browsers have settings for motion, color scheme, contrast and more.
+CSS can read many of them through **media queries**.
+They all work the same way: the user states a preference, the browser exposes it, and your stylesheet decides how to respond.
 
 | Media query | What the user asked for | Section |
 | --- | --- | --- |
 | `prefers-reduced-motion` | Less motion on screen | [Motion](#motion-prefers-reduced-motion) |
 | `prefers-color-scheme` | A light or a dark interface | [Light and dark](#light-and-dark-color-scheme-and-light-dark) |
 | `prefers-contrast` | More (or less) contrast | [A wish and a command](#a-wish-and-a-command-prefers-contrast-and-forced-colors) |
-| `forced-colors` | The system replaces your colours | [A wish and a command](#a-wish-and-a-command-prefers-contrast-and-forced-colors) |
+| `forced-colors` | The system replaces your colors | [A wish and a command](#a-wish-and-a-command-prefers-contrast-and-forced-colors) |
 
-A preference is a **wish**, not an order. Treat it as progressive enhancement: build a good default, then adapt when the user asks for something else. The demo below reads the real settings of your device and updates live. Change one of them in your system settings, and the matching row changes with it.
+A preference is a **wish**, not an order.
+Treat it as progressive enhancement:
+build a good default, then adapt when the user asks for something else.
+The demo below reads the real settings of your device and updates live.
+Change one of them in your system settings, and the matching row changes with it.
 
 <PreferenceProbe />
 
@@ -105,11 +120,11 @@ The classic way uses the `prefers-color-scheme` media query. The result is the s
 }
 ```
 
-Because `light-dark()` covers the colours, the media query stays free for the things it still does best, such as shadows, images and icons. `light-dark()` has been Baseline since May 2024 (taken from my talk notes, so check [Can I use](https://caniuse.com/mdn-css_types_color_light-dark) for the current status).
+Because `light-dark()` covers the colors, the media query stays free for the things it still does best, such as shadows, images and icons. `light-dark()` has been Baseline since May 2024 (taken from my talk notes, so check [Can I use](https://caniuse.com/mdn-css_types_color_light-dark) for the current status).
 
-## Readable colours in every theme
+## Readable colors in every theme
 
-Two themes mean two sets of colours, and both need enough contrast. WCAG level AA asks for a contrast ratio of at least **4.5:1** for normal text and **3:1** for large text ([1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Level AAA raises this to **7:1** and **4.5:1** ([1.4.6 Contrast (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)). Two more CSS functions help you reach these values without computing colours by hand.
+Two themes mean two sets of colors, and both need enough contrast. WCAG level AA asks for a contrast ratio of at least **4.5:1** for normal text and **3:1** for large text ([1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). Level AAA raises this to **7:1** and **4.5:1** ([1.4.6 Contrast (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)). Two more CSS functions help you reach these values without computing colors by hand.
 
 ### Let the browser pick the text colour: `contrast-color()`
 
@@ -175,7 +190,7 @@ A star rating in pale yellow on white has a contrast of about 1.3:1. Nobody with
 
 <StarRatingDemo />
 
-| Rating colours | Contrast | Result |
+| Rating colors | Contrast | Result |
 | --- | --- | --- |
 | Pale yellow `#FDE68A` filled, light grey `#E5E7EB` empty | about 1.3:1 | Fails |
 | Dark amber `#B45309` filled, grey `#6B7280` empty, text "3 of 5 stars" | 3:1 or more | Passes |
@@ -194,7 +209,7 @@ A plain border that only groups content and has no function is not a WCAG failur
 These two are often mixed up, but they differ in one important point.
 
 - `prefers-contrast` is a **wish**. The user asks for more (or less) contrast, and your styles still apply. You decide how to respond.
-- `forced-colors` is a **command**. The system, for example Windows High Contrast, overrides your colours with a fixed palette. Your colours are not used anymore.
+- `forced-colors` is a **command**. The system, for example Windows High Contrast, overrides your colors with a fixed palette. Your colors are not used anymore.
 
 ### The wish: `prefers-contrast`
 
@@ -216,7 +231,7 @@ The values are `more`, `less`, `custom` and `no-preference`. On macOS, the "Incr
 
 ### The command: `forced-colors`
 
-In forced colours mode, backgrounds are replaced and your shadows disappear. A button that is only recognisable through its background fill becomes an invisible text label. Secure the structure with **borders instead of background areas**. Use system colour keywords where you still need to set a colour, and use `forced-color-adjust` only when you really have to opt out for a single element, for example a colour picker swatch.
+In forced colors mode, backgrounds are replaced and your shadows disappear. A button that is only recognisable through its background fill becomes an invisible text label. Secure the structure with **borders instead of background areas**. Use system colour keywords where you still need to set a colour, and use `forced-color-adjust` only when you really have to opt out for a single element, for example a colour picker swatch.
 
 ```css
 @media (forced-colors: active) {
@@ -305,7 +320,7 @@ The media queries above are the ones you can use today. A few more exist, with v
 | Media query | Purpose | Support in December 2026 |
 | --- | --- | --- |
 | `prefers-reduced-transparency` | Fewer translucent layers, for better readability | Chromium since version 118, behind a flag in Firefox. Not Baseline. |
-| `inverted-colors` | The OS has inverted all colours | Safari only |
+| `inverted-colors` | The OS has inverted all colors | Safari only |
 | `prefers-reduced-data` | Lightweight content, for example no web fonts | Experimental, behind a flag in Chromium. Do not rely on it. |
 | `hover` and `pointer` | Touch versus mouse, to size targets and avoid hover-only content | Broadly supported |
 | `scripting` | Whether JavaScript is available | Firefox 113, Safari 17, Chromium 120 |
@@ -314,9 +329,17 @@ Use them as progressive enhancements, in the same way as the others. If a browse
 
 ## Testing your preferences
 
-You do not have to change your computer settings to try these features. In the browser DevTools, open the Rendering panel and use the emulation options. There you can switch `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`, and you can emulate the OS text scale in Chromium. The probe demo at the top of this post reacts to these emulations as well.
+You do not have to change your computer settings to try these features.
+In the browser DevTools, open the Rendering panel and use the emulation options.
+There you can switch `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`, and you can emulate the OS text scale in Chromium.
+The probe demo at the top of this post reacts to these emulations as well.
 
-Check the real settings, too. Change the font size in your operating system. Turn on reduced motion, dark mode and high contrast. Then use your site the way your users do.
+![Screenshot of the opened DevTools panel in Chrome with Rendering options opened and focused to the emulation options for `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast` and `forced-colors`](./chrome-devtools-rendering-emulation.png)
+
+Check the real settings, too.
+Change the font size in your operating system.
+Turn on reduced motion, dark mode and high contrast.
+Then use your site the way your users do.
 
 ## Conclusion
 
@@ -325,7 +348,7 @@ A short checklist for your next review:
 - Text has at least 4.5:1 contrast (3:1 for large text), in light and dark mode.
 - Focus rings, icons and other UI elements have at least 3:1 against their surroundings.
 - Larger motion only plays under `prefers-reduced-motion: no-preference`.
-- Colours work in both schemes, for example through `light-dark()`, `color-mix()` and `contrast-color()`.
+- colors work in both schemes, for example through `light-dark()`, `color-mix()` and `contrast-color()`.
 - `prefers-contrast` is answered with stronger borders, and the layout survives `forced-colors`.
 - Sizes use `rem` and `em`. There are no fixed heights, and zoom is never blocked.
 - You tested with DevTools emulation and with the real operating system settings.
