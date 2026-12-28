@@ -112,10 +112,16 @@
     position: sticky;
     top: calc(var(--nav-height) + var(--space-lg));
     align-self: start;
+    /* The expanded TOC overlays the shifted content column in reader mode.
+       The sidebar comes first in the DOM, so without a z-index the later
+       content (a stacking context through translate) would paint over it. */
+    z-index: 1;
   }
   :host(.article-detail-layout--with-sidebar) .article-detail-layout__content {
     grid-column: 1;
     grid-row: 1;
+    /* Keep z-indexes inside posts and demos below the sidebar. */
+    isolation: isolate;
   }
 }
 /* ---------------------------------------------------------------------------
