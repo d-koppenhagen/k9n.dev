@@ -167,3 +167,81 @@
         left: 0.65em;
       }
     }
+
+    /* Scroll-driven enhancement (decorative, no fallback): the accent line
+       draws with scroll progress, each item reveals as it enters the viewport. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes timeline-draw {
+          from {
+            transform: scaleY(0);
+          }
+          to {
+            transform: scaleY(1);
+          }
+        }
+        @keyframes timeline-card-in {
+          from {
+            opacity: 0;
+            translate: var(--timeline-reveal-x, 0) var(--space-xl);
+          }
+        }
+        @keyframes timeline-dot-in {
+          from {
+            scale: 0;
+          }
+          60% {
+            scale: 1.4;
+          }
+        }
+        @keyframes timeline-connector-in {
+          from {
+            transform: scaleX(0);
+          }
+        }
+        .timeline::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 8px;
+          width: 2px;
+          background-color: var(--color-accent);
+          transform-origin: top;
+          animation: timeline-draw linear both;
+          animation-timeline: view();
+          animation-range: cover 25% cover 75%;
+        }
+        .timeline__item > app-card {
+          animation: timeline-card-in linear backwards;
+          animation-timeline: view();
+          animation-range: entry 0% entry 70%;
+        }
+        .timeline__dot {
+          animation: timeline-dot-in linear backwards;
+          animation-timeline: view();
+          animation-range: entry 10% entry 60%;
+        }
+        .timeline__connector {
+          transform-origin: left;
+          animation: timeline-connector-in linear backwards;
+          animation-timeline: view();
+          animation-range: entry 10% entry 60%;
+        }
+        @media (min-width: 768px) {
+          .timeline::after {
+            left: 50%;
+            translate: -50% 0;
+          }
+          .timeline__item {
+            --timeline-reveal-x: calc(-1 * var(--space-2xl));
+          }
+          .timeline__item--right {
+            --timeline-reveal-x: var(--space-2xl);
+          }
+          .timeline__item:not(.timeline__item--right) .timeline__connector {
+            transform-origin: right;
+          }
+        }
+      }
+    }
