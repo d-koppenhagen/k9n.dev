@@ -54,7 +54,7 @@
     "tslib": "2.9.1"
   },
   "devDependencies": {
-    "@analogjs/vite-plugin-angular": "3.2.0",
+    "@analogjs/vite-plugin-angular": "3.2.1",
     "@angular-devkit/architect": "0.2203.2",
     "@angular-devkit/build-angular": "22.3.2",
     "@angular-devkit/core": "22.3.2",
@@ -78,7 +78,7 @@
     "fast-check": "5.0.1",
     "gray-matter": "4.0.3",
     "jsdom": "31.3.0",
-    "marked": "18.4.2",
+    "marked": "18.4.4",
     "marked-gfm-heading-id": "4.1.5",
     "marked-shiki": "1.2.1",
     "playwright-ng-schematics": "22.1.4",
@@ -86,13 +86,13 @@
     "remark-gfm": "^4.0.1",
     "remark-mdx": "^3.1.1",
     "remark-parse": "^11.0.0",
-    "shiki": "4.6.1",
+    "shiki": "4.8.2",
     "storybook": "10.6.9",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.77.0",
     "unified": "^11.0.5",
-    "vite": "8.4.4",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
     "zone.js": "0.16.4"
   }
