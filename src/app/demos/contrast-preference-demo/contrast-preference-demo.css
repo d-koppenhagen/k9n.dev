@@ -31,6 +31,8 @@
 .cp-card--more {
   color: #000000;
   border: 2px solid #000000;
+  /* A light ring keeps the black border visible on a dark page background. */
+  box-shadow: 0 0 0 2px #ffffff;
 }
 .cp-switch {
   display: inline-flex;

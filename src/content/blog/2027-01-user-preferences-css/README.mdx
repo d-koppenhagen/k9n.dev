@@ -35,6 +35,7 @@ The question is whether your CSS listens.
 Modern CSS makes listening easy.
 This post goes through the visual side of accessibility step by step:
 motion, light and dark themes, readable colors, contrast beyond text, the difference between a wish and a command, and text size.
+All of it is possible with native CSS, without a preprocessor like SCSS.
 Every topic has a small interactive demo right where you need it, so you can try each feature while you read.
 
 ## How CSS hears your users
@@ -54,7 +55,7 @@ A preference is a **wish**, not an order.
 Treat it as progressive enhancement:
 build a good default, then adapt when the user asks for something else.
 The demo below reads the real settings of your device and updates live.
-Change one of them in your system settings, and the matching row changes with it.
+**Try it:** change one of them in your system settings, for example by switching to dark mode, and watch the matching row change with it.
 
 <PreferenceProbe />
 
@@ -63,10 +64,10 @@ If every row says "not active", you are on default settings.
 
 ## Motion: `prefers-reduced-motion`
 
-Some users get dizzy or sick from large, fast or parallax motion.
+Some users get dizzy or sick from large, fast or parallax motion. Others just want to save battery or CPU time, or do not want to wait for animations to finish.
 The operating system lets them ask for less.
 The cleanest approach is to **play the animation only when the user has no preference**.
-You do not need a war of `!important` overrides, because without a preference the motion is simply never added.
+You do not need a pile of `!important` overrides, because without a preference the motion is simply never added.
 
 ```css
 .hero-image {
@@ -95,7 +96,7 @@ The animation starts paused, so you decide when to look at it.
 
 "Reduced" does not mean "none".
 Fades, color changes and opacity changes are usually fine, and the second lane shows exactly that.
-What has to go is large, fast or parallax motion.
+What you should avoid is large, fast or parallax motion.
 Two WCAG criteria apply here:
 
 - [2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) (level A): if an animation starts automatically and runs for more than five seconds, users need a way to pause it.
@@ -221,7 +222,7 @@ Each ring shows its measured contrast.
 ### Meaning only through graphics
 
 A star rating in pale yellow on white has a contrast of about 1.3:1.
-Nobody with low vision can tell the filled stars from the empty ones.
+Nobody with low vision can tell the filled stars apart from the empty ones.
 Move the slider in the demo to compare both versions.
 
 <StarRatingDemo />
