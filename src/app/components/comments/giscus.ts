@@ -19,17 +19,33 @@ const LOAD_TIMEOUT_MS = 15000;
  */
 @Service()
 export class Giscus {
-  /** Resolves once the giscus iframe reports that it has rendered. */
+  /**
+   * Resolves once the giscus iframe has loaded or reports that it has rendered.
+   * The iframe `load` event is the primary signal: giscus posts no message when it has nothing to
+   * resize or emit (e.g. no discussion exists yet and metadata is off).
+   */
   load(container: HTMLElement, options: GiscusOptions): Promise<void> {
     return new Promise<void>((resolve, reject) => {
+      const done = () => {
+        cleanup();
+        resolve();
+      };
+      const watchFrame = () => {
+        const frame = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+        if (!frame) return;
+        observer.disconnect();
+        frame.addEventListener('load', done, { once: true });
+      };
+      const observer = new MutationObserver(watchFrame);
+      observer.observe(container, { childList: true, subtree: true });
       const cleanup = () => {
+        observer.disconnect();
         window.removeEventListener('message', onMessage);
         clearTimeout(timer);
       };
       const onMessage = (event: MessageEvent) => {
         if (event.origin === GISCUS_ORIGIN && typeof event.data === 'object' && event.data && 'giscus' in event.data) {
-          cleanup();
-          resolve();
+          done();
         }
       };
       const timer = setTimeout(() => {
