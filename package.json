@@ -75,7 +75,7 @@
     "angular-eslint": "22.9.0",
     "axe-core": "4.14.1",
     "eslint": "10.17.0",
-    "fast-check": "4.11.0",
+    "fast-check": "5.0.1",
     "gray-matter": "4.0.3",
     "jsdom": "31.3.0",
     "marked": "18.4.2",
