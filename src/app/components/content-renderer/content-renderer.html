@@ -1,6 +1,6 @@
 @for (item of items(); track $index) {
   @if (item.kind === 'html') {
-    <div class="markdown-segment" [innerHTML]="item.trustedHtml"></div>
+    <div class="markdown-segment" [innerHTML]="item.trustedHtml" (click)="navigateToFragment($event)"></div>
   } @else {
     <ng-container *ngComponentOutlet="item.type; inputs: item.inputs" />
   }
