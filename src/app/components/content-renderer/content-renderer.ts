@@ -15,6 +15,8 @@ type RenderItem =
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgComponentOutlet],
   templateUrl: './content-renderer.html',
+  // Delegated click handling for links inside the rendered markdown. Links stay natively keyboard operable.
+  host: { '(click)': 'navigateToFragment($event)' },
 })
 export class ContentRenderer {
   private readonly sanitizer = inject(DomSanitizer);
