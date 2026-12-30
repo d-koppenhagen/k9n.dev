@@ -251,7 +251,6 @@ Interactive demos for posts live in `src/app/demos/`, one directory per demo (`<
 | `<ContrastColorDemo />` | none | none |
 | `<ColorMixDemo />` | none | none |
 | `<FocusRingDemo />` | none | none |
-| `<StarRatingDemo />` | none | none |
 | `<PreferenceProbe />` | none | none |
 | `<ReducedMotionDemo />` | none | none |
 | `<ContrastPreferenceDemo />` | none | none |

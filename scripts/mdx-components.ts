@@ -38,7 +38,6 @@ export const MDX_COMPONENTS: Record<string, ComponentSpec> = {
   ContrastColorDemo: { props: {}, children: 'none' },
   ColorMixDemo: { props: {}, children: 'none' },
   FocusRingDemo: { props: {}, children: 'none' },
-  StarRatingDemo: { props: {}, children: 'none' },
   TextScaleDemo: { props: {}, children: 'none' },
   PreferenceProbe: { props: {}, children: 'none' },
   ReducedMotionDemo: { props: {}, children: 'none' },
