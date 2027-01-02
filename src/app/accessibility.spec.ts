@@ -365,7 +365,6 @@ describe('Accessibility Tests', () => {
       { name: 'ContrastColorDemo', props: {} },
       { name: 'ColorMixDemo', props: {} },
       { name: 'FocusRingDemo', props: {} },
-      { name: 'StarRatingDemo', props: {} },
       { name: 'TextScaleDemo', props: {} },
       { name: 'PreferenceProbe', props: {} },
       { name: 'ReducedMotionDemo', props: {} },

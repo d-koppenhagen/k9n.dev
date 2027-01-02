@@ -58,7 +58,7 @@
 .cc-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 
 .cc-swatch {

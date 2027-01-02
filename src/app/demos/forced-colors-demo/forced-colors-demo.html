@@ -14,14 +14,28 @@
   <p id="fc-hint" class="fc-hint">Only an approximation: the real mode comes from the operating system. Its start value is the real setting of your device.</p>
   <div class="fc-stage" [class.fc-stage--forced]="forced()">
     <div class="fc-item">
-      <button type="button" class="fc-btn fc-btn--fill">Background only</button>
+      <div class="fc-sample">
+        <button type="button" class="fc-btn fc-btn--fill">Background only</button>
+      </div>
+      <span class="fc-caption">Shape from the background</span>
     </div>
     <div class="fc-item">
-      <button type="button" class="fc-btn fc-btn--border">With border</button>
+      <div class="fc-sample">
+        <button type="button" class="fc-btn fc-btn--border">With border</button>
+      </div>
+      <span class="fc-caption">Shape from a border</span>
     </div>
     <div class="fc-item">
-      <span class="fc-swatch" role="img" aria-label="Brand color"></span>
-      <span>Colour swatch with forced-color-adjust: none</span>
+      <div class="fc-sample">
+        <span class="fc-swatch fc-swatch--default" role="img" aria-label="Brand color, default"></span>
+      </div>
+      <span class="fc-caption">Color swatch, default</span>
+    </div>
+    <div class="fc-item">
+      <div class="fc-sample">
+        <span class="fc-swatch fc-swatch--keep" role="img" aria-label="Brand color, forced-color-adjust none"></span>
+      </div>
+      <span class="fc-caption">Color swatch with <code>forced-color-adjust: none</code></span>
     </div>
   </div>
   <p class="fc-status">

@@ -45,7 +45,7 @@
 .cm-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  gap: var(--space-sm);
 }
 
 .cm-swatch {

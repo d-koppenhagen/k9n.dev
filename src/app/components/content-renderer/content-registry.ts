@@ -8,7 +8,6 @@ import { ForcedColorsDemo } from '../../demos/forced-colors-demo/forced-colors-d
 import { FutureFeature } from '../../demos/future-feature/future-feature';
 import { PreferenceProbe } from '../../demos/preference-probe/preference-probe';
 import { ReducedMotionDemo } from '../../demos/reduced-motion-demo/reduced-motion-demo';
-import { StarRatingDemo } from '../../demos/star-rating-demo/star-rating-demo';
 import { TextReflowDemo } from '../../demos/text-reflow-demo/text-reflow-demo';
 import { TextScaleDemo } from '../../demos/text-scale-demo/text-scale-demo';
 import { ContentTabGroup } from '../content-tab-group/content-tab-group';
@@ -24,5 +23,5 @@ import { ContentTabGroup } from '../content-tab-group/content-tab-group';
  */
 export const CONTENT_COMPONENTS = new InjectionToken<Readonly<Record<string, Type<unknown>>>>('CONTENT_COMPONENTS', {
   providedIn: 'root',
-  factory: () => ({ TabGroup: ContentTabGroup, ColorSchemeDemo, ContrastColorDemo, ColorMixDemo, FocusRingDemo, StarRatingDemo, TextScaleDemo, PreferenceProbe, ReducedMotionDemo, ContrastPreferenceDemo, ForcedColorsDemo, TextReflowDemo, FutureFeature }),
+  factory: () => ({ TabGroup: ContentTabGroup, ColorSchemeDemo, ContrastColorDemo, ColorMixDemo, FocusRingDemo, TextScaleDemo, PreferenceProbe, ReducedMotionDemo, ContrastPreferenceDemo, ForcedColorsDemo, TextReflowDemo, FutureFeature }),
 });
